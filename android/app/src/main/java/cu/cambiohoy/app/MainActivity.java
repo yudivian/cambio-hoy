@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
     web.loadUrl(START_URL);
 
     SyncScheduler.ensurePeriodic(this);
+    try { WidgetUpdater.updateAll(getApplicationContext()); } catch (Throwable ignored) {}
     if (SyncEngine.isStale(this)) startSync(false);
   }
 

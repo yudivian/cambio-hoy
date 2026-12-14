@@ -10,7 +10,7 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-0.7.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.7/CambioHoy-0.7.apk)** (release [v0.7](https://github.com/yudivian/cambio-hoy/releases/tag/v0.7)) o en [`dist/CambioHoy-0.7.apk`](dist/CambioHoy-0.7.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-0.8.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.8/CambioHoy-0.8.apk)** (release [v0.7](https://github.com/yudivian/cambio-hoy/releases/tag/v0.8)) o en [`dist/CambioHoy-0.8.apk`](dist/CambioHoy-0.8.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
@@ -54,7 +54,7 @@ android/                   proyecto Gradle (Java puro, sin AndroidX)
     WidgetUpdater.java     widgets verticales 2×2 + providers (CambioWidget, CambioWidgetUsd/Eur)
     Prefs.java             preferencia de referencia principal (et/bcc)
 tools/build_apk.sh         copia web/ a assets y compila el APK debug
-dist/CambioHoy-0.7.apk     APK generado
+dist/CambioHoy-0.8.apk     APK generado
 test/                      fixtures reales del 14 dic 2026 + mock server + generador de fixture
 ```
 
@@ -64,13 +64,13 @@ Requiere JDK 21 con `javac` (se usa `~/.jdks/temurin-21`), Android SDK en `~/And
 
 ```bash
 bash tools/build_apk.sh
-# → dist/CambioHoy-0.7.apk
+# → dist/CambioHoy-0.8.apk
 ```
 
 Instalar en el móvil (con depuración USB):
 
 ```bash
-adb install -r dist/CambioHoy-0.7.apk
+adb install -r dist/CambioHoy-0.8.apk
 ```
 
 La firma es la debug de `~/.android/debug.keystore`; para reinstalar encima tiene que ser la misma firma.

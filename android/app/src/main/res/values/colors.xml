@@ -10,6 +10,7 @@
   <color name="down">#FB7185</color>
   <color name="warn">#FBBF24</color>
   <color name="flat">#94A3B8</color>
+  <color name="date_text">#CBD5E1</color>
   <color name="usd">#5EEAD4</color>
   <color name="eur">#FCD34D</color>
 </resources>

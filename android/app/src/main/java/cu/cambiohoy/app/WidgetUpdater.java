@@ -134,15 +134,27 @@ final class WidgetUpdater {
         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
-  /** Pie: fecha del último dato + hora local de la última descarga; ⚠ si no quedó al día. */
-  private static String footerText(String latest, long attempt, boolean ok, String lang) {
+  /** Pie en dos partes: fecha legible del dato («Datos del 14 dic») y hora de actualización. */
+  static final class Footer {
+    String date;
+    String time;
+  }
+
+  private static Footer footerParts(String latest, long attempt, boolean ok, String lang) {
     boolean en = "en".equals(lang);
-    if (latest == null && attempt <= 0) return en ? "Tap to update" : "Toca para actualizar";
-    StringBuilder sb = new StringBuilder();
-    if (latest != null) sb.append(TimeUtil.shortDate(latest, lang)); else sb.append(en ? "No data" : "Sin datos");
-    if (attempt > 0) sb.append(" · ").append(TimeUtil.shortTime(attempt, lang));
-    if (!ok && attempt > 0) sb.append(" · ⚠");
-    return sb.toString();
+    Footer f = new Footer();
+    if (latest == null && attempt <= 0) {
+      f.date = en ? "Tap to update" : "Toca para actualizar";
+      f.time = "";
+      return f;
+    }
+    if (latest != null) f.date = (en ? "Data for " : "Datos del ") + TimeUtil.shortDate(latest, lang);
+    else f.date = en ? "No data" : "Sin datos";
+    StringBuilder t = new StringBuilder();
+    if (attempt > 0) t.append("· ").append(TimeUtil.shortTime(attempt, lang));
+    if (!ok && attempt > 0) t.append(" ⚠");
+    f.time = t.toString();
+    return f;
   }
 
   static void updateAll(Context ctx) {
@@ -168,7 +180,7 @@ final class WidgetUpdater {
     String lang = Prefs.lang(ctx);
     boolean en = "en".equals(lang);
     String latest = maxDate(usd.etDate, usd.bccDate, eur.etDate, eur.bccDate);
-    String footer = footerText(latest, attempt, ok, lang);
+    Footer ft = footerParts(latest, attempt, ok, lang);
     String primLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
 
     Double uVal = primaryBcc ? usd.bccVal : usd.etVal;
@@ -190,8 +202,10 @@ final class WidgetUpdater {
       v.setTextViewText(R.id.wUsdGap, gapText(usd, en));
       v.setTextViewText(R.id.wEurMeta, secondText(eur, primaryBcc));
       v.setTextViewText(R.id.wEurGap, gapText(eur, en));
-      v.setTextViewText(R.id.wFooter, footer);
-      v.setTextColor(R.id.wFooter, ok ? ctx.getColor(R.color.text_faint) : ctx.getColor(R.color.warn));
+      v.setTextViewText(R.id.wFooterDate, ft.date);
+      v.setTextColor(R.id.wFooterDate, ok ? ctx.getColor(R.color.date_text) : ctx.getColor(R.color.warn));
+      v.setTextViewText(R.id.wFooterTime, ft.time);
+      v.setTextColor(R.id.wFooterTime, ok ? ctx.getColor(R.color.text_secondary) : ctx.getColor(R.color.warn));
       v.setOnClickPendingIntent(R.id.wRoot, openApp(ctx));
       mgr.updateAppWidget(id, v);
     }
@@ -208,8 +222,8 @@ final class WidgetUpdater {
     String lang = Prefs.lang(ctx);
     boolean en = "en".equals(lang);
     String latest = maxDate(c.etDate, c.bccDate);
-    String footer = footerText(latest, attempt, ok, lang);
-    String srcLabel = primaryBcc ? (en ? "BCC Seg. III" : "BCC Seg. III") : "El Toque";
+    Footer ft = footerParts(latest, attempt, ok, lang);
+    String srcLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
     Double val = primaryBcc ? c.bccVal : c.etVal;
     Double chg = primaryBcc ? c.bccChange : c.etChange;
     String secondLine = primaryBcc ? ("El Toque: " + fmt(c.etVal)) : ("BCC Seg. III: " + fmt(c.bccVal));
@@ -227,8 +241,10 @@ final class WidgetUpdater {
       v.setTextColor(R.id.wSingleChg, chgColor(ctx, chg));
       v.setTextViewText(R.id.wSingleSecond, secondLine);
       v.setTextViewText(R.id.wSingleGap, gapLine);
-      v.setTextViewText(R.id.wSingleFooter, footer);
-      v.setTextColor(R.id.wSingleFooter, ok ? ctx.getColor(R.color.text_faint) : ctx.getColor(R.color.warn));
+      v.setTextViewText(R.id.wSingleFooterDate, ft.date);
+      v.setTextColor(R.id.wSingleFooterDate, ok ? ctx.getColor(R.color.date_text) : ctx.getColor(R.color.warn));
+      v.setTextViewText(R.id.wSingleFooterTime, ft.time);
+      v.setTextColor(R.id.wSingleFooterTime, ok ? ctx.getColor(R.color.text_secondary) : ctx.getColor(R.color.warn));
       v.setOnClickPendingIntent(R.id.wSingleRoot, openApp(ctx));
       mgr.updateAppWidget(id, v);
     }

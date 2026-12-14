@@ -18,6 +18,7 @@ public class BootReceiver extends BroadcastReceiver {
     try {
       Context app = context.getApplicationContext();
       SyncScheduler.ensurePeriodic(app);
+      try { WidgetUpdater.updateAll(app); } catch (Throwable ignored) {}
       if (SyncEngine.isStale(app)) SyncScheduler.enqueueNow(app);
     } catch (Throwable ignored) {}
   }
