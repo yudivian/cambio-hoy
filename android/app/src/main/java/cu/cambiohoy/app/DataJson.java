@@ -81,6 +81,8 @@ final class DataJson {
       JSONObject prefs = new JSONObject();
       prefs.put("primary", Prefs.primary(ctx));
       prefs.put("primaryChosen", Prefs.isChosen(ctx));
+      prefs.put("theme", Prefs.theme(ctx));
+      prefs.put("lang", Prefs.lang(ctx));
       root.put("prefs", prefs);
 
       String version = "0.1";

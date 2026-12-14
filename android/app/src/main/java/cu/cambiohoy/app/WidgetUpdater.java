@@ -107,9 +107,10 @@ final class WidgetUpdater {
   }
 
   /** Línea de la brecha en el widget combinado. */
-  static String gapText(CurData c) {
-    if (c.gap == null) return "Brecha —";
-    return "Brecha " + fmt(c.gap) + " CUP (" + fmt1(c.gapPct) + " %)";
+  static String gapText(CurData c, boolean en) {
+    String label = en ? "Gap " : "Brecha ";
+    if (c.gap == null) return label + "—";
+    return label + fmt(c.gap) + " CUP (" + fmt1(c.gapPct) + " %)";
   }
 
   private static String maxDate(String... dates) {
@@ -134,11 +135,12 @@ final class WidgetUpdater {
   }
 
   /** Pie: fecha del último dato + hora local de la última descarga; ⚠ si no quedó al día. */
-  private static String footerText(String latest, long attempt, String today, boolean ok) {
-    if (latest == null && attempt <= 0) return "Toca para actualizar";
+  private static String footerText(String latest, long attempt, boolean ok, String lang) {
+    boolean en = "en".equals(lang);
+    if (latest == null && attempt <= 0) return en ? "Tap to update" : "Toca para actualizar";
     StringBuilder sb = new StringBuilder();
-    if (latest != null) sb.append(TimeUtil.shortDate(latest)); else sb.append("Sin datos");
-    if (attempt > 0) sb.append(" · ").append(TimeUtil.shortTime(attempt, today));
+    if (latest != null) sb.append(TimeUtil.shortDate(latest, lang)); else sb.append(en ? "No data" : "Sin datos");
+    if (attempt > 0) sb.append(" · ").append(TimeUtil.shortTime(attempt, lang));
     if (!ok && attempt > 0) sb.append(" · ⚠");
     return sb.toString();
   }
@@ -163,9 +165,10 @@ final class WidgetUpdater {
     String status = db.getMeta("last_status");
     boolean ok = "ok".equals(status);
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
-    String today = TimeUtil.todayStr();
+    String lang = Prefs.lang(ctx);
+    boolean en = "en".equals(lang);
     String latest = maxDate(usd.etDate, usd.bccDate, eur.etDate, eur.bccDate);
-    String footer = footerText(latest, attempt, today, ok);
+    String footer = footerText(latest, attempt, ok, lang);
     String primLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
 
     Double uVal = primaryBcc ? usd.bccVal : usd.etVal;
@@ -184,9 +187,9 @@ final class WidgetUpdater {
       v.setTextColor(R.id.wUsdChg, chgColor(ctx, uChg));
       v.setTextColor(R.id.wEurChg, chgColor(ctx, eChg));
       v.setTextViewText(R.id.wUsdMeta, secondText(usd, primaryBcc));
-      v.setTextViewText(R.id.wUsdGap, gapText(usd));
+      v.setTextViewText(R.id.wUsdGap, gapText(usd, en));
       v.setTextViewText(R.id.wEurMeta, secondText(eur, primaryBcc));
-      v.setTextViewText(R.id.wEurGap, gapText(eur));
+      v.setTextViewText(R.id.wEurGap, gapText(eur, en));
       v.setTextViewText(R.id.wFooter, footer);
       v.setTextColor(R.id.wFooter, ok ? ctx.getColor(R.color.text_faint) : ctx.getColor(R.color.warn));
       v.setOnClickPendingIntent(R.id.wRoot, openApp(ctx));
@@ -202,16 +205,17 @@ final class WidgetUpdater {
     String status = db.getMeta("last_status");
     boolean ok = "ok".equals(status);
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
-    String today = TimeUtil.todayStr();
+    String lang = Prefs.lang(ctx);
+    boolean en = "en".equals(lang);
     String latest = maxDate(c.etDate, c.bccDate);
-    String footer = footerText(latest, attempt, today, ok);
-    String srcLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
+    String footer = footerText(latest, attempt, ok, lang);
+    String srcLabel = primaryBcc ? (en ? "BCC Seg. III" : "BCC Seg. III") : "El Toque";
     Double val = primaryBcc ? c.bccVal : c.etVal;
     Double chg = primaryBcc ? c.bccChange : c.etChange;
     String secondLine = primaryBcc ? ("El Toque: " + fmt(c.etVal)) : ("BCC Seg. III: " + fmt(c.bccVal));
     String gapLine = c.gap != null
-        ? ("Brecha: " + fmt(c.gap) + " CUP (" + fmt1(c.gapPct) + " %)")
-        : "Brecha: —";
+        ? ((en ? "Gap: " : "Brecha: ") + fmt(c.gap) + " CUP (" + fmt1(c.gapPct) + " %)")
+        : ((en ? "Gap: —" : "Brecha: —"));
 
     for (int id : ids) {
       RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_single);

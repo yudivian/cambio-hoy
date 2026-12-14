@@ -10,7 +10,7 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-0.6.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.6/CambioHoy-0.6.apk)** (release [v0.6](https://github.com/yudivian/cambio-hoy/releases/tag/v0.6)) o en [`dist/CambioHoy-0.6.apk`](dist/CambioHoy-0.6.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-0.7.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.7/CambioHoy-0.7.apk)** (release [v0.7](https://github.com/yudivian/cambio-hoy/releases/tag/v0.7)) o en [`dist/CambioHoy-0.7.apk`](dist/CambioHoy-0.7.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
@@ -19,7 +19,7 @@ Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivo
 - **Hoy**: selector de referencia principal y tarjetas USD y EUR con la fuente principal en grande, la secundaria, brecha (CUP y %), variación diaria y «Lectura de hoy» plegable (desplegable) generada por reglas.
 - **Gráfico**: USD/EUR, modos Niveles / Brecha / Brecha % y periodos 1M / 3M / 6M / 1A, con tooltip y estadísticas de 7 y 30 días de la fuente principal.
 - **Conversor**: CUP ↔ USD/EUR con El Toque y BCC lado a lado y diferencia entre fuentes; la cifra está dentro de un campo editable con lápiz y ayuda visual, y el botón de invertir usa flechas verde (sube) y roja (baja).
-- **Fuentes**: estado de sincronización por fuente y secciones plegables con la explicación de segmentos del BCC, licencia CC BY 4.0 de elTOQUE y enlaces.
+- **Fuentes / Ajustes**: tema **Sistema / Claro / Oscuro**, idioma **Español / English**, referencia principal, estado de sincronización por fuente y secciones plegables con la explicación de segmentos del BCC, licencia CC BY 4.0 de elTOQUE y enlaces. El tema y el idioma se guardan en preferencias; la interfaz y los widgets se traducen (los nombres del selector de widgets siguen el idioma del sistema).
 - **Compartir**: resumen del día como texto para WhatsApp/Telegram.
 - **Colores de variación**: sube = verde, baja = rojo, sin cambios = gris, en tarjetas, gráfico, conversor y widgets.
 - **Widgets**: verticales 2×2 reales (110dp mínimos) con fondo semitransparente y solo información del cambio: «Dólar y euro» y los individuales «Dólar» y «Euro». Muestran la fuente principal elegida en grande con su variación diaria, la otra fuente, la brecha con % y al pie fecha del dato + hora de actualización. Incluyen descripción y vista previa en el selector de widgets; todo el widget abre la app.
@@ -54,7 +54,7 @@ android/                   proyecto Gradle (Java puro, sin AndroidX)
     WidgetUpdater.java     widgets verticales 2×2 + providers (CambioWidget, CambioWidgetUsd/Eur)
     Prefs.java             preferencia de referencia principal (et/bcc)
 tools/build_apk.sh         copia web/ a assets y compila el APK debug
-dist/CambioHoy-0.6.apk     APK generado
+dist/CambioHoy-0.7.apk     APK generado
 test/                      fixtures reales del 14 dic 2026 + mock server + generador de fixture
 ```
 
@@ -64,13 +64,13 @@ Requiere JDK 21 con `javac` (se usa `~/.jdks/temurin-21`), Android SDK en `~/And
 
 ```bash
 bash tools/build_apk.sh
-# → dist/CambioHoy-0.6.apk
+# → dist/CambioHoy-0.7.apk
 ```
 
 Instalar en el móvil (con depuración USB):
 
 ```bash
-adb install -r dist/CambioHoy-0.6.apk
+adb install -r dist/CambioHoy-0.7.apk
 ```
 
 La firma es la debug de `~/.android/debug.keystore`; para reinstalar encima tiene que ser la misma firma.

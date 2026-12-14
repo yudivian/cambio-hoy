@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08111F">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="description" content="Cambio Hoy: dólar y euro frente al CUP según El Toque y el Banco Central de Cuba.">
   <title>Cambio Hoy</title>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -19,17 +19,17 @@
       <img src="/icons/icon-192.png" alt="" class="brand-icon" width="36" height="36">
       <div class="brand-text">
         <h1>Cambio Hoy</h1>
-        <div class="status-line" aria-live="polite"><span id="statusDot" class="dot"></span><span id="statusText">Cargando…</span></div>
+        <div class="status-line" aria-live="polite"><span id="statusDot" class="dot"></span><span id="statusText" data-i18n="status_loading">Cargando…</span></div>
       </div>
     </div>
     <div class="top-actions">
-      <button id="btnShare" class="icon-btn" type="button" aria-label="Compartir resumen del día" title="Compartir resumen">
+      <button id="btnShare" class="icon-btn" type="button" aria-label="Compartir resumen del día" title="Compartir resumen" data-i18n-aria="share_aria" data-i18n-title="share_title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
           <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
         </svg>
       </button>
-      <button id="btnRefresh" class="icon-btn" type="button" aria-label="Actualizar tasas ahora" title="Actualizar">
+      <button id="btnRefresh" class="icon-btn" type="button" aria-label="Actualizar tasas ahora" title="Actualizar" data-i18n-aria="refresh_aria" data-i18n-title="refresh_title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>
         </svg>
@@ -48,25 +48,25 @@
       <div class="conv-stack">
         <div class="card conv-card">
           <div class="conv-head">
-            <label class="field-label" for="convAmount">Tengo</label>
-            <select id="convFrom" class="cur-select" aria-label="Moneda que tengo">
+            <label class="field-label" for="convAmount" data-i18n="conv_tengo">Tengo</label>
+            <select id="convFrom" class="cur-select" aria-label="Moneda que tengo" data-i18n-aria="conv_aria_from">
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
               <option value="CUP">CUP</option>
             </select>
           </div>
           <div class="amount-field">
-            <input id="convAmount" class="amount-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" value="100" aria-label="Cantidad a convertir">
+            <input id="convAmount" class="amount-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" value="100" aria-label="Cantidad a convertir" data-i18n-aria="conv_aria_amount">
             <svg class="edit-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/>
             </svg>
           </div>
-          <div class="amount-hint">Toca la cifra para cambiarla</div>
-          <div class="chips" id="convChips" aria-label="Cantidades rápidas"></div>
+          <div class="amount-hint" data-i18n="conv_edit_hint">Toca la cifra para cambiarla</div>
+          <div class="chips" id="convChips" aria-label="Cantidades rápidas" data-i18n-aria="conv_aria_chips"></div>
         </div>
 
         <div class="swap-wrap">
-          <button id="convSwap" class="swap-btn" type="button" aria-label="Invertir monedas" title="Invertir monedas">
+          <button id="convSwap" class="swap-btn" type="button" aria-label="Invertir monedas" title="Invertir monedas" data-i18n-aria="conv_swap_aria" data-i18n-title="conv_swap_aria">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 4v16M7 4L3.5 7.5M7 4l3.5 3.5" stroke="#34D399"/>
               <path d="M17 20V4M17 20l3.5-3.5M17 20l-3.5-3.5" stroke="#FB7185"/>
@@ -76,8 +76,8 @@
 
         <div class="card conv-card">
           <div class="conv-head">
-            <span class="field-label">Quiero</span>
-            <select id="convTo" class="cur-select" aria-label="Moneda que quiero">
+            <span class="field-label" data-i18n="conv_quiero">Quiero</span>
+            <select id="convTo" class="cur-select" aria-label="Moneda que quiero" data-i18n-aria="conv_aria_to">
               <option value="CUP">CUP</option>
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
@@ -86,51 +86,51 @@
           <div id="convResults" class="conv-results" aria-live="polite"></div>
         </div>
       </div>
-      <p class="footnote">Cálculo referencial con la última tasa disponible de cada fuente. Toca una cantidad rápida para cambiarla.</p>
+      <p class="footnote" data-i18n="conv_footnote">Cálculo referencial con la última tasa disponible de cada fuente. Toca una cantidad rápida para cambiarla.</p>
     </section>
 
     <section id="tab-fuentes" class="tab" aria-label="Fuentes"></section>
   </main>
 
   <nav class="tabbar" aria-label="Secciones">
-    <button class="tabbtn active" data-tab="hoy" type="button" aria-label="Hoy">
+    <button class="tabbtn active" data-tab="hoy" type="button" aria-label="Hoy" data-i18n-aria="tab_hoy">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 11.5L12 4l8 7.5"/><path d="M6 10.5V20h12v-9.5"/><path d="M10 20v-5h4v5"/>
       </svg>
-      <span>Hoy</span>
+      <span data-i18n="tab_hoy">Hoy</span>
     </button>
-    <button class="tabbtn" data-tab="grafico" type="button" aria-label="Gráfico">
+    <button class="tabbtn" data-tab="grafico" type="button" aria-label="Gráfico" data-i18n-aria="tab_grafico">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 19h16"/><path d="M5 15l4.5-5 3.5 3 5-7"/><path d="M15 6h3v3"/>
       </svg>
-      <span>Gráfico</span>
+      <span data-i18n="tab_grafico">Gráfico</span>
     </button>
-    <button class="tabbtn" data-tab="conversor" type="button" aria-label="Conversor">
+    <button class="tabbtn" data-tab="conversor" type="button" aria-label="Conversor" data-i18n-aria="tab_conversor">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 8h14M4 8l3.5-3.5M4 8l3.5 3.5"/><path d="M20 16H6M20 16l-3.5-3.5M20 16l-3.5 3.5"/>
       </svg>
-      <span>Conversor</span>
+      <span data-i18n="tab_conversor">Conversor</span>
     </button>
-    <button class="tabbtn" data-tab="fuentes" type="button" aria-label="Fuentes">
+    <button class="tabbtn" data-tab="fuentes" type="button" aria-label="Fuentes" data-i18n-aria="tab_fuentes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.2"/>
       </svg>
-      <span>Fuentes</span>
+      <span data-i18n="tab_fuentes">Fuentes</span>
     </button>
   </nav>
 
   <div id="primaryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="primaryModalTitle">
     <div class="modal-card">
       <div class="modal-badge">C$</div>
-      <h2 id="primaryModalTitle">¿Cuál quieres como referencia principal?</h2>
-      <p>Elige qué tasa se muestra primero y en grande en la portada, el conversor, el gráfico y los widgets. La otra queda como referencia secundaria para calcular la brecha. Puedes cambiarla cuando quieras.</p>
+      <h2 id="primaryModalTitle" data-i18n="modal_title">¿Cuál quieres como referencia principal?</h2>
+      <p data-i18n="modal_text">Elige qué tasa se muestra primero y en grande en la portada, el conversor, el gráfico y los widgets. La otra queda como referencia secundaria para calcular la brecha. Puedes cambiarla cuando quieras.</p>
       <button type="button" class="choice" data-primary-choice="et">
-        <b>El Toque · TRMI</b>
-        <span>Mediana del mercado informal</span>
+        <b data-i18n="primary_et_btn">El Toque · TRMI</b>
+        <span data-i18n="modal_et_desc">Mediana del mercado informal</span>
       </button>
       <button type="button" class="choice" data-primary-choice="bcc">
-        <b>BCC · Segmento III</b>
-        <span>Tasa de Población y FGNE (tasaEspecial)</span>
+        <b data-i18n="primary_bcc_btn">BCC · Seg. III</b>
+        <span data-i18n="modal_bcc_desc">Tasa de Población y FGNE (tasaEspecial)</span>
       </button>
     </div>
   </div>

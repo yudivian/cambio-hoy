@@ -11,8 +11,8 @@ import java.util.Locale;
 final class TimeUtil {
   static final ZoneId HAVANA = ZoneId.of("America/Havana");
   private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm", Locale.US);
-  private static final DateTimeFormatter DDMMHHMM = DateTimeFormatter.ofPattern("d MMM HH:mm", new Locale("es", "CU"));
-  private static final String[] MONTHS = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"};
+  private static final String[] MONTHS_ES = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"};
+  private static final String[] MONTHS_EN = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
   private TimeUtil() {}
 
@@ -37,20 +37,26 @@ final class TimeUtil {
     return ZonedDateTime.now(ZoneId.systemDefault()).format(HHMM);
   }
 
-  static String shortTime(long epochMillis, String ignoredTodayStr) {
+  static String shortTime(long epochMillis, String lang) {
     ZonedDateTime z = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault());
     if (z.toLocalDate().equals(LocalDate.now())) return z.format(HHMM);
-    return shortDate(z.toLocalDate().toString()) + " " + z.format(HHMM);
+    return shortDate(z.toLocalDate().toString(), lang) + " " + z.format(HHMM);
   }
 
-  /** "2026-12-14" -> "14 dic" (o "14 dic 2025" si es de otro año que hoy). */
   static String shortDate(String iso) {
+    return shortDate(iso, "es");
+  }
+
+  /** "2026-12-14" -> "14 dic" / "Dec 14" (con año si no es el año actual). */
+  static String shortDate(String iso, String lang) {
     if (iso == null || iso.length() < 10) return "—";
     try {
       int y = Integer.parseInt(iso.substring(0, 4));
-      int m = Integer.parseInt(iso.substring(5, 7));
+      int m = Math.max(1, Math.min(12, Integer.parseInt(iso.substring(5, 7))));
       int d = Integer.parseInt(iso.substring(8, 10));
-      String s = d + " " + MONTHS[Math.max(0, Math.min(11, m - 1))];
+      boolean en = "en".equals(lang);
+      String mn = en ? MONTHS_EN[m - 1] : MONTHS_ES[m - 1];
+      String s = en ? (mn + " " + d) : (d + " " + mn);
       if (y != today().getYear()) s += " " + y;
       return s;
     } catch (Exception e) {
@@ -59,14 +65,6 @@ final class TimeUtil {
   }
 
   static String shortDateLong(String iso) {
-    if (iso == null || iso.length() < 10) return "—";
-    try {
-      int y = Integer.parseInt(iso.substring(0, 4));
-      int m = Integer.parseInt(iso.substring(5, 7));
-      int d = Integer.parseInt(iso.substring(8, 10));
-      return d + " " + MONTHS[Math.max(0, Math.min(11, m - 1))] + " " + y;
-    } catch (Exception e) {
-      return iso;
-    }
+    return shortDate(iso, "es");
   }
 }

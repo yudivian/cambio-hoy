@@ -50,11 +50,13 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
 
+    boolean lightOnStart = Prefs.isLight(this);
+    int bgOnStart = Color.parseColor(lightOnStart ? "#F3F6FB" : "#08111F");
     root = new FrameLayout(this);
-    root.setBackgroundColor(Color.parseColor("#08111F"));
+    root.setBackgroundColor(bgOnStart);
 
     web = new WebView(this);
-    web.setBackgroundColor(Color.parseColor("#08111F"));
+    web.setBackgroundColor(bgOnStart);
     web.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
     WebSettings s = web.getSettings();
@@ -105,6 +107,7 @@ public class MainActivity extends Activity {
     setContentView(root);
     // El decor ya existe tras setContentView: recién ahora se puede pedir el WindowInsetsController.
     setupWindow();
+    applyChrome(lightOnStart);
     root.requestApplyInsets();
 
     web.loadUrl(START_URL);
@@ -114,21 +117,40 @@ public class MainActivity extends Activity {
   }
 
   private void setupWindow() {
-    if (Build.VERSION.SDK_INT >= 30) Api30.apply(getWindow(), root);
+    if (Build.VERSION.SDK_INT >= 30) Api30.configure(getWindow(), root);
+  }
+
+  /** Ajusta fondo y barras del sistema al tema claro u oscuro de la interfaz. */
+  @SuppressWarnings("deprecation")
+  private void applyChrome(boolean light) {
+    int bg = Color.parseColor(light ? "#F3F6FB" : "#08111F");
+    if (root != null) root.setBackgroundColor(bg);
+    if (web != null) web.setBackgroundColor(bg);
+    android.view.Window w = getWindow();
+    if (Build.VERSION.SDK_INT >= 30) {
+      Api30.setLightBars(w, light);
+    } else {
+      w.setStatusBarColor(bg);
+      w.setNavigationBarColor(bg);
+      View decor = w.getDecorView();
+      int flags = decor.getSystemUiVisibility();
+      if (light) {
+        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 27) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+      } else {
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 27) flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+      }
+      decor.setSystemUiVisibility(flags);
+    }
   }
 
   /** Todo el código que solo existe desde Android 11 (API 30), aislado para equipos antiguos. */
   private static final class Api30 {
-    static void apply(final android.view.Window window, final View rootView) {
+    static void configure(final android.view.Window window, final View rootView) {
       window.setDecorFitsSystemWindows(false);
       window.setStatusBarColor(Color.TRANSPARENT);
       window.setNavigationBarColor(Color.TRANSPARENT);
-      WindowInsetsController c = window.getDecorView().getWindowInsetsController();
-      if (c != null) {
-        c.setSystemBarsAppearance(0,
-            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-      }
       rootView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
         @Override
         public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
@@ -139,6 +161,15 @@ public class MainActivity extends Activity {
           return WindowInsets.CONSUMED;
         }
       });
+    }
+
+    static void setLightBars(android.view.Window window, boolean light) {
+      WindowInsetsController c = window.getDecorView().getWindowInsetsController();
+      if (c != null) {
+        int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        c.setSystemBarsAppearance(light ? mask : 0, mask);
+      }
     }
   }
 
@@ -304,6 +335,36 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void setPrimary(final String value) {
       Prefs.setPrimary(getApplicationContext(), value);
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          try {
+            WidgetUpdater.updateAll(getApplicationContext());
+          } catch (Throwable ignored) {}
+        }
+      });
+    }
+
+    /** Guarda la preferencia de tema ("system", "light" o "dark"). */
+    @JavascriptInterface
+    public void setTheme(final String mode) {
+      Prefs.setTheme(getApplicationContext(), mode);
+    }
+
+    /** La interfaz ya resolvió el tema efectivo: actualiza fondo y barras del sistema. */
+    @JavascriptInterface
+    public void setResolvedTheme(final String resolved) {
+      final boolean light = "light".equals(resolved);
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          try { applyChrome(light); } catch (Throwable ignored) {}
+        }
+      });
+    }
+
+    /** Guarda el idioma ("es" o "en") y actualiza los widgets. */
+    @JavascriptInterface
+    public void setLang(final String lang) {
+      Prefs.setLang(getApplicationContext(), lang);
       runOnUiThread(new Runnable() {
         @Override public void run() {
           try {

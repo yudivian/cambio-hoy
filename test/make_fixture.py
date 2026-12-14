@@ -67,8 +67,8 @@ data = {
     },
     'eltoque': {c: sorted(et[c].values(), key=lambda x: x['d']) for c in ('USD', 'EUR')},
     'bcc': bcc,
-    'appVersion': '0.3',
-    'prefs': {'primary': 'et', 'primaryChosen': True},
+    'appVersion': '0.7',
+    'prefs': {'primary': 'et', 'primaryChosen': True, 'theme': 'system', 'lang': 'es'},
 }
 out = os.path.join(FX, 'api_data.json')
 json.dump(data, open(out, 'w'), ensure_ascii=False)
