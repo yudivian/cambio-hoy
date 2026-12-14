@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Cambio Hoy</string>
+  <string name="widget_combined_label">Dólar y euro</string>
+  <string name="widget_usd_label">Dólar</string>
+  <string name="widget_eur_label">Euro</string>
+  <string name="widget_combined_desc">Cotización del dólar y el euro: El Toque, BCC Seg. III, brecha y variación, con la fecha y hora del último dato.</string>
+  <string name="widget_usd_desc">Cotización del dólar: El Toque, BCC Seg. III, brecha y variación del día, con la fecha y hora del último dato.</string>
+  <string name="widget_eur_desc">Cotización del euro: El Toque, BCC Seg. III, brecha y variación del día, con la fecha y hora del último dato.</string>
+  <string name="share_chooser">Compartir resumen</string>
+</resources>

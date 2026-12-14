@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista previa estática que muestra el selector de widgets (misma estructura que widget_combined). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/widget_bg"
+  android:gravity="center_vertical"
+  android:orientation="vertical"
+  android:paddingLeft="14dp"
+  android:paddingTop="11dp"
+  android:paddingRight="14dp"
+  android:paddingBottom="9dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="USD"
+      android:textColor="@color/usd"
+      android:textSize="14sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="6dp"
+      android:layout_weight="1"
+      android:text="El Toque"
+      android:textColor="@color/text_secondary"
+      android:textSize="10.5sp" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="— 0,00"
+      android:textColor="@color/flat"
+      android:textSize="11.5sp"
+      android:textStyle="bold" />
+  </LinearLayout>
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="1dp"
+    android:gravity="bottom"
+    android:orientation="horizontal">
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:includeFontPadding="false"
+      android:text="970,00"
+      android:textColor="@color/text_primary"
+      android:textSize="21sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="4dp"
+      android:layout_marginBottom="2dp"
+      android:text="CUP"
+      android:textColor="@color/text_secondary"
+      android:textSize="10sp" />
+  </LinearLayout>
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="1dp"
+    android:text="BCC 922,00"
+    android:textColor="@color/text_secondary"
+    android:textSize="10.5sp" />
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Brecha 48,00 CUP (5,2 %)"
+    android:textColor="@color/text_secondary"
+    android:textSize="10.5sp" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="7dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="EUR"
+      android:textColor="@color/eur"
+      android:textSize="14sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="6dp"
+      android:layout_weight="1"
+      android:text="El Toque"
+      android:textColor="@color/text_secondary"
+      android:textSize="10.5sp" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="▼ 5,00"
+      android:textColor="@color/down"
+      android:textSize="11.5sp"
+      android:textStyle="bold" />
+  </LinearLayout>
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="1dp"
+    android:gravity="bottom"
+    android:orientation="horizontal">
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:includeFontPadding="false"
+      android:text="1.010,00"
+      android:textColor="@color/text_primary"
+      android:textSize="21sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="4dp"
+      android:layout_marginBottom="2dp"
+      android:text="CUP"
+      android:textColor="@color/text_secondary"
+      android:textSize="10sp" />
+  </LinearLayout>
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="1dp"
+    android:text="BCC 994,93"
+    android:textColor="@color/text_secondary"
+    android:textSize="10.5sp" />
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Brecha 15,07 CUP (1,5 %)"
+    android:textColor="@color/text_secondary"
+    android:textSize="10.5sp" />
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:text="14 dic · 17:40"
+    android:textColor="@color/text_faint"
+    android:textSize="9.5sp" />
+</LinearLayout>
