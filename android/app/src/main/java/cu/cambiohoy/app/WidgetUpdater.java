@@ -14,9 +14,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Widgets verticales 2×2. Todos los valores que se muestran (fuente principal, fuente secundaria y brecha)
- * corresponden a la MISMA fecha real: la última fecha con dato publicado por ambas fuentes.
- * El pie indica esa fecha y la hora del último intento de actualización.
+ * Widgets verticales 2×2. Cada valor muestra su propia fuente y su propia fecha:
+ * - valor grande: última observación real de la fuente principal + su fecha;
+ * - línea secundaria: última observación real de la otra fuente + su fecha;
+ * - brecha: calculada en la última fecha común + esa fecha;
+ * - pie: «Actualizado {fecha} · {hora}» (último intento), con ⚠ si la sincronización no quedó ok.
  */
 final class WidgetUpdater {
   private WidgetUpdater() {}
@@ -57,18 +59,6 @@ final class WidgetUpdater {
         c.gap = etV - r.especial;
         c.gapPct = c.gap / r.especial * 100.0;
       }
-    }
-    if (c.commonDate != null) {
-      Double prevEt = null;
-      for (Db.Et r : et) {
-        if (r.d.compareTo(c.commonDate) < 0) prevEt = r.v; else break;
-      }
-      c.changeEtCommon = prevEt != null ? c.commonEt - prevEt : null;
-      Double prevB = null;
-      for (Db.Bcc r : bcc) {
-        if (r.d.compareTo(c.commonDate) < 0) prevB = r.especial; else break;
-      }
-      c.changeBccCommon = prevB != null ? c.commonBcc - prevB : null;
     }
     return c;
   }
@@ -111,40 +101,40 @@ final class WidgetUpdater {
     return chg > 0 ? ctx.getColor(R.color.up) : ctx.getColor(R.color.down);
   }
 
-  /** Línea de la otra fuente (en la misma fecha común). */
-  static String secondText(CurData c, boolean primaryBcc) {
-    if (c.commonDate == null) return "";
-    if (primaryBcc) return "El Toque " + fmt(c.commonEt);
-    return "BCC " + fmt(c.commonBcc);
+  /** "CUP · 16 dic" (o solo "CUP" si no hay fecha). */
+  private static String dateLabel(String date, String lang) {
+    if (date == null) return "CUP";
+    return "CUP · " + TimeUtil.shortDate(date, lang);
   }
 
-  /** Línea de la brecha (en la misma fecha común). */
-  static String gapText(CurData c, boolean en) {
+  /** Línea de la otra fuente con su PROPIA fecha. */
+  static String secondText(CurData c, boolean primaryBcc, String lang) {
+    if (primaryBcc) {
+      if (c.etVal == null) return "El Toque —";
+      return "El Toque " + fmt(c.etVal) + (c.etDate != null ? " · " + TimeUtil.shortDate(c.etDate, lang) : "");
+    }
+    if (c.bccVal == null) return "BCC —";
+    return "BCC " + fmt(c.bccVal) + (c.bccDate != null ? " · " + TimeUtil.shortDate(c.bccDate, lang) : "");
+  }
+
+  /** Brecha con la fecha común en que se calcula. */
+  static String gapText(CurData c, boolean en, String lang) {
     String label = en ? "Gap " : "Brecha ";
     if (c.commonDate == null || c.gap == null) return label + "—";
-    return label + fmt(c.gap) + " CUP (" + fmt1(c.gapPct) + " %)";
+    return label + fmt(c.gap) + " (" + fmt1(c.gapPct) + " %) · " + TimeUtil.shortDate(c.commonDate, lang);
   }
 
-  static final class Footer {
-    String date;
-    String time;
-  }
-
-  private static Footer footerParts(String latest, long attempt, boolean warn, String lang) {
+  /** Pie (fecha): día del último intento de actualización (no es la fecha de los valores). */
+  private static String updatedDateText(long attempt, String lang) {
     boolean en = "en".equals(lang);
-    Footer f = new Footer();
-    if (latest == null && attempt <= 0) {
-      f.date = en ? "Tap to update" : "Toca para actualizar";
-      f.time = "";
-      return f;
-    }
-    if (latest != null) f.date = (en ? "Data for " : "Datos del ") + TimeUtil.shortDate(latest, lang);
-    else f.date = en ? "No common date" : "Sin fecha común";
-    StringBuilder t = new StringBuilder();
-    if (attempt > 0) t.append("· ").append(en ? "Upd. " : "Act. ").append(TimeUtil.shortTime(attempt, lang));
-    if (warn && attempt > 0) t.append(" ⚠");
-    f.time = t.toString();
-    return f;
+    if (attempt <= 0) return en ? "Tap to update" : "Toca para actualizar";
+    return (en ? "Updated " : "Actualizado ") + TimeUtil.shortDate(TimeUtil.deviceDateOf(attempt), lang);
+  }
+
+  /** Pie (hora): hora del último intento, con ⚠ si la sincronización no quedó ok. */
+  private static String updatedTimeText(long attempt, boolean warn) {
+    if (attempt <= 0) return "";
+    return "· " + TimeUtil.hhmm(attempt) + (warn ? " ⚠" : "");
   }
 
   private static PendingIntent openApp(Context ctx) {
@@ -174,26 +164,18 @@ final class WidgetUpdater {
     boolean primaryBcc = "bcc".equals(Prefs.primary(ctx));
     boolean ok = "ok".equals(db.getMeta("last_status"));
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
-    String today = TimeUtil.todayStr();
     String lang = Prefs.lang(ctx);
     boolean en = "en".equals(lang);
-
-    // Fecha común única para todo el widget (la más antigua de las dos monedas si difirieran).
-    String overall = null;
-    if (usd.commonDate != null && eur.commonDate != null) overall = usd.commonDate.compareTo(eur.commonDate) <= 0 ? usd.commonDate : eur.commonDate;
-    else if (usd.commonDate != null) overall = usd.commonDate;
-    else overall = eur.commonDate;
-
-    boolean warn = !ok || overall == null || !today.equals(overall);
-    Footer ft = footerParts(overall, attempt, warn, lang);
     String primLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
+    String footerDate = updatedDateText(attempt, lang);
+    String footerTime = updatedTimeText(attempt, !ok);
 
-    boolean usdOk = usd.commonDate != null && usd.commonDate.equals(overall);
-    boolean eurOk = eur.commonDate != null && eur.commonDate.equals(overall);
-    Double uVal = usdOk ? (primaryBcc ? usd.commonBcc : usd.commonEt) : null;
-    Double uChg = usdOk ? (primaryBcc ? usd.changeBccCommon : usd.changeEtCommon) : null;
-    Double eVal = eurOk ? (primaryBcc ? eur.commonBcc : eur.commonEt) : null;
-    Double eChg = eurOk ? (primaryBcc ? eur.changeBccCommon : eur.changeEtCommon) : null;
+    Double uVal = primaryBcc ? usd.bccVal : usd.etVal;
+    Double uChg = primaryBcc ? usd.bccChange : usd.etChange;
+    String uDate = primaryBcc ? usd.bccDate : usd.etDate;
+    Double eVal = primaryBcc ? eur.bccVal : eur.etVal;
+    Double eChg = primaryBcc ? eur.bccChange : eur.etChange;
+    String eDate = primaryBcc ? eur.bccDate : eur.etDate;
 
     for (int id : ids) {
       RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_combined);
@@ -201,18 +183,21 @@ final class WidgetUpdater {
       v.setTextViewText(R.id.wEurSrc, primLabel);
       v.setTextViewText(R.id.wUsdVal, fmt(uVal));
       v.setTextViewText(R.id.wEurVal, fmt(eVal));
+      v.setTextViewText(R.id.wUsdDate, dateLabel(uDate, lang));
+      v.setTextViewText(R.id.wEurDate, dateLabel(eDate, lang));
       v.setTextViewText(R.id.wUsdChg, chgText(uChg));
       v.setTextViewText(R.id.wEurChg, chgText(eChg));
       v.setTextColor(R.id.wUsdChg, chgColor(ctx, uChg));
       v.setTextColor(R.id.wEurChg, chgColor(ctx, eChg));
-      v.setTextViewText(R.id.wUsdMeta, usdOk ? secondText(usd, primaryBcc) : "");
-      v.setTextViewText(R.id.wUsdGap, usdOk ? gapText(usd, en) : (en ? "Gap —" : "Brecha —"));
-      v.setTextViewText(R.id.wEurMeta, eurOk ? secondText(eur, primaryBcc) : "");
-      v.setTextViewText(R.id.wEurGap, eurOk ? gapText(eur, en) : (en ? "Gap —" : "Brecha —"));
-      v.setTextViewText(R.id.wFooterDate, ft.date);
-      v.setTextColor(R.id.wFooterDate, warn ? ctx.getColor(R.color.warn) : ctx.getColor(R.color.date_text));
-      v.setTextViewText(R.id.wFooterTime, ft.time);
-      v.setTextColor(R.id.wFooterTime, warn ? ctx.getColor(R.color.warn) : ctx.getColor(R.color.text_secondary));
+      v.setTextViewText(R.id.wUsdMeta, secondText(usd, primaryBcc, lang));
+      v.setTextViewText(R.id.wUsdGap, gapText(usd, en, lang));
+      v.setTextViewText(R.id.wEurMeta, secondText(eur, primaryBcc, lang));
+      v.setTextViewText(R.id.wEurGap, gapText(eur, en, lang));
+      v.setTextViewText(R.id.wFooterDate, footerDate);
+      v.setTextViewText(R.id.wFooterTime, footerTime);
+      int footerColor = ok ? ctx.getColor(R.color.text_secondary) : ctx.getColor(R.color.warn);
+      v.setTextColor(R.id.wFooterDate, footerColor);
+      v.setTextColor(R.id.wFooterTime, footerColor);
       v.setOnClickPendingIntent(R.id.wRoot, openApp(ctx));
       mgr.updateAppWidget(id, v);
     }
@@ -225,20 +210,14 @@ final class WidgetUpdater {
     boolean primaryBcc = "bcc".equals(Prefs.primary(ctx));
     boolean ok = "ok".equals(db.getMeta("last_status"));
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
-    String today = TimeUtil.todayStr();
     String lang = Prefs.lang(ctx);
     boolean en = "en".equals(lang);
-    String common = c.commonDate;
-    boolean has = common != null;
-    boolean warn = !ok || !has || !today.equals(common);
-    Footer ft = footerParts(common, attempt, warn, lang);
     String srcLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
-    Double val = has ? (primaryBcc ? c.commonBcc : c.commonEt) : null;
-    Double chg = has ? (primaryBcc ? c.changeBccCommon : c.changeEtCommon) : null;
-    String secondLine = has ? (primaryBcc ? ("El Toque: " + fmt(c.commonEt)) : ("BCC Seg. III: " + fmt(c.commonBcc))) : "";
-    String gapLine = has && c.gap != null
-        ? ((en ? "Gap: " : "Brecha: ") + fmt(c.gap) + " CUP (" + fmt1(c.gapPct) + " %)")
-        : ((en ? "Gap: —" : "Brecha: —"));
+    Double val = primaryBcc ? c.bccVal : c.etVal;
+    Double chg = primaryBcc ? c.bccChange : c.etChange;
+    String date = primaryBcc ? c.bccDate : c.etDate;
+    String footerDate = updatedDateText(attempt, lang);
+    String footerTime = updatedTimeText(attempt, !ok);
 
     for (int id : ids) {
       RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_single);
@@ -246,14 +225,16 @@ final class WidgetUpdater {
       v.setTextColor(R.id.wSingleCur, ctx.getColor(colorRes));
       v.setTextViewText(R.id.wSingleSrc, srcLabel);
       v.setTextViewText(R.id.wSingleVal, fmt(val));
+      v.setTextViewText(R.id.wSingleDate, dateLabel(date, lang));
       v.setTextViewText(R.id.wSingleChg, chgText(chg));
       v.setTextColor(R.id.wSingleChg, chgColor(ctx, chg));
-      v.setTextViewText(R.id.wSingleSecond, secondLine);
-      v.setTextViewText(R.id.wSingleGap, gapLine);
-      v.setTextViewText(R.id.wSingleFooterDate, ft.date);
-      v.setTextColor(R.id.wSingleFooterDate, warn ? ctx.getColor(R.color.warn) : ctx.getColor(R.color.date_text));
-      v.setTextViewText(R.id.wSingleFooterTime, ft.time);
-      v.setTextColor(R.id.wSingleFooterTime, warn ? ctx.getColor(R.color.warn) : ctx.getColor(R.color.text_secondary));
+      v.setTextViewText(R.id.wSingleSecond, secondText(c, primaryBcc, lang));
+      v.setTextViewText(R.id.wSingleGap, gapText(c, en, lang));
+      v.setTextViewText(R.id.wSingleFooterDate, footerDate);
+      v.setTextViewText(R.id.wSingleFooterTime, footerTime);
+      int footerColor = ok ? ctx.getColor(R.color.text_secondary) : ctx.getColor(R.color.warn);
+      v.setTextColor(R.id.wSingleFooterDate, footerColor);
+      v.setTextColor(R.id.wSingleFooterTime, footerColor);
       v.setOnClickPendingIntent(R.id.wSingleRoot, openApp(ctx));
       mgr.updateAppWidget(id, v);
     }

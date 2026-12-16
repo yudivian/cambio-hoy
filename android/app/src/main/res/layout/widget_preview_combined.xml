@@ -32,7 +32,7 @@
       android:layout_weight="1"
       android:text="El Toque"
       android:textColor="@color/text_secondary"
-      android:textSize="10.5sp" />
+      android:textSize="10sp" />
 
     <TextView
       android:layout_width="wrap_content"
@@ -64,7 +64,7 @@
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
-      android:text="CUP"
+      android:text="CUP · 14 dic"
       android:textColor="@color/text_secondary"
       android:textSize="10sp" />
   </LinearLayout>
@@ -73,16 +73,16 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="1dp"
-    android:text="BCC 922,00"
+    android:text="BCC 922,00 · 14 dic"
     android:textColor="@color/text_secondary"
-    android:textSize="10.5sp" />
+    android:textSize="10sp" />
 
   <TextView
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:text="Brecha 48,00 CUP (5,2 %)"
+    android:text="Brecha 48,00 (5,2 %) · 14 dic"
     android:textColor="@color/text_secondary"
-    android:textSize="10.5sp" />
+    android:textSize="10sp" />
 
   <LinearLayout
     android:layout_width="match_parent"
@@ -106,7 +106,7 @@
       android:layout_weight="1"
       android:text="El Toque"
       android:textColor="@color/text_secondary"
-      android:textSize="10.5sp" />
+      android:textSize="10sp" />
 
     <TextView
       android:layout_width="wrap_content"
@@ -138,7 +138,7 @@
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
-      android:text="CUP"
+      android:text="CUP · 14 dic"
       android:textColor="@color/text_secondary"
       android:textSize="10sp" />
   </LinearLayout>
@@ -147,16 +147,16 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="1dp"
-    android:text="BCC 994,93"
+    android:text="BCC 994,93 · 14 dic"
     android:textColor="@color/text_secondary"
-    android:textSize="10.5sp" />
+    android:textSize="10sp" />
 
   <TextView
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:text="Brecha 15,07 CUP (1,5 %)"
+    android:text="Brecha 15,07 (1,5 %) · 14 dic"
     android:textColor="@color/text_secondary"
-    android:textSize="10.5sp" />
+    android:textSize="10sp" />
 
   <TextView
     android:layout_width="match_parent"

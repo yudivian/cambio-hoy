@@ -64,18 +64,19 @@
       android:maxLines="1"
       android:text="—"
       android:textColor="@color/text_primary"
-      android:textSize="25sp"
+      android:textSize="22sp"
       android:textStyle="bold" />
 
     <TextView
+      android:id="@+id/wSingleDate"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
       android:maxLines="1"
-      android:text="CUP"
+      android:text="CUP · 14 dic"
       android:textColor="@color/text_secondary"
-      android:textSize="11sp" />
+      android:textSize="9.5sp" />
   </LinearLayout>
 
   <TextView
@@ -87,7 +88,7 @@
     android:maxLines="1"
     android:text=""
     android:textColor="@color/text_secondary"
-    android:textSize="12sp" />
+    android:textSize="10.5sp" />
 
   <TextView
     android:id="@+id/wSingleGap"
@@ -98,7 +99,7 @@
     android:maxLines="1"
     android:text=""
     android:textColor="@color/text_secondary"
-    android:textSize="12sp" />
+    android:textSize="10.5sp" />
 
   <LinearLayout
     android:layout_width="match_parent"
@@ -114,9 +115,9 @@
       android:layout_weight="1"
       android:ellipsize="end"
       android:maxLines="1"
-      android:text="Datos del 14 dic"
+      android:text="Actualizado 14 dic"
       android:textColor="@color/date_text"
-      android:textSize="11sp"
+      android:textSize="10.5sp"
       android:textStyle="bold" />
 
     <TextView
