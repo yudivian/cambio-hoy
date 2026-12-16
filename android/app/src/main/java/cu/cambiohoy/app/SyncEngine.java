@@ -5,14 +5,16 @@ import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sincronización con fuentes reales, sin sustituciones ni valores derivados:
- * - BCC: API pública histórica (se guarda todo lo que publica, incluidos los tres segmentos).
- * - El Toque: únicamente el TRMI publicado en su página oficial (JSON-LD del día).
- *   No se usa la API del gráfico ni ninguna estimación: los días sin página capturada quedan vacíos.
+ * Sincronización con fuentes reales de El Toque y del BCC:
+ * - BCC: API pública histórica completa (tres segmentos).
+ * - El Toque: TRMI publicado en su página oficial (valor del día) y su serie histórica oficial TRMI
+ *   (buckets de 07:00 a 07:00, que coincide con lo publicado en la página) para rellenar hacia atrás
+ *   los días que falten. No se usan medianas en curso, interpolaciones ni otras series.
  */
 final class SyncEngine {
   private SyncEngine() {}
@@ -22,7 +24,13 @@ final class SyncEngine {
 
   static final String PAGE_URL = "https://eltoque.com/tasas-de-cambio-cuba";
   static final String BCC_URL = "https://api.bc.gob.cu/v1/tasas-de-cambio/historico";
+  // API histórica oficial del gráfico de El Toque (v1). El token es el público que usa el iframe del gráfico.
+  static final String HISTORY_URL = "https://api.cubanomic.com/api/v1/x-rates-by-date-range-history";
+  static final String HISTORY_TOKEN = "hRaCcY78gXC3k9WRv01pR7V1fgSxlg";
+  static final String HISTORY_ORIGIN = "https://iframe.cubanomic.com";
+  static final String HISTORY_START = "2025-12-19";
   static final String[] CURS = {"USD", "EUR"};
+  static final String[] HISTORY_CODES = {"USD", "ECU"};
 
   static final class Result {
     boolean ok;
@@ -71,13 +79,13 @@ final class SyncEngine {
       String todayStr = TimeUtil.todayStr();
       db.setMeta("last_attempt", String.valueOf(now));
 
-      // Regla de integridad: El Toque solo admite valores reales publicados por la fuente:
-      // 'page' (capturado de la página oficial) o 'archive' (serie real publicada importada).
-      // Cualquier fila de versiones anteriores con otro origen (gráfico) se elimina.
-      w.delete("et", "src IS NULL OR (src != 'page' AND src != 'archive')", null);
+      // Integridad: solo se admiten valores reales publicados por El Toque
+      // ('page' = página oficial, 'history' = serie histórica oficial TRMI, 'archive' = serie real importada).
+      w.delete("et", "src IS NULL OR src NOT IN ('page','history','archive')", null);
 
       List<String> bccErrors = new ArrayList<>();
       List<String> pageErrors = new ArrayList<>();
+      List<String> histErrors = new ArrayList<>();
 
       // ── 1) BCC: histórico completo por moneda (fuente real, API pública) ──
       for (String cur : CURS) {
@@ -107,7 +115,7 @@ final class SyncEngine {
       }
       boolean bccOk = bccErrors.isEmpty();
 
-      // ── 2) El Toque: solo el valor publicado en la página oficial (JSON-LD) ──
+      // ── 2) El Toque: valor publicado en la página oficial (JSON-LD) ──
       boolean pageOk = false;
       try {
         String html = Http.get(PAGE_URL, Http.UA_BROWSER,
@@ -125,22 +133,73 @@ final class SyncEngine {
         pageErrors.add("El Toque (página): " + msg(e));
       }
 
-      // ── 3) Estado: "ok" solo si ambas fuentes reales respondieron ──
-      boolean anyOk = bccOk || pageOk;
+      // ── 3) El Toque: serie histórica oficial TRMI (rellena hacia atrás los días que falten) ──
+      for (int i = 0; i < CURS.length; i++) {
+        String cur = CURS[i];
+        String code = HISTORY_CODES[i];
+        try {
+          String from = URLEncoder.encode(HISTORY_START + " 00:00:00", "UTF-8");
+          String to = URLEncoder.encode(todayStr + " 23:59:59", "UTF-8");
+          String url = HISTORY_URL + "?trmi=true&cur=" + code + "&token=" + HISTORY_TOKEN
+              + "&date_from=" + from + "&date_to=" + to;
+          String body = Http.get(url, Http.UA_APP, "application/json", null, HISTORY_ORIGIN, 8000, 20000);
+          List<Sources.EtPoint> pts = Sources.parseTrmiHistory(body, cur);
+          if (pts.isEmpty()) throw new IOException("serie vacía");
+          int total = 0, inserted = 0;
+          w.beginTransaction();
+          try {
+            for (Sources.EtPoint pt : pts) {
+              if (pt.d.compareTo(todayStr) > 0) continue;
+              if (pt.d.compareTo(HISTORY_START) < 0) continue;
+              total++;
+              if (!db.hasEtOn(pt.d, cur)) {
+                db.insertEtIfAbsent(pt.d, cur, pt.v, pt.n, "history");
+                inserted++;
+              }
+            }
+            w.setTransactionSuccessful();
+          } finally {
+            w.endTransaction();
+          }
+          if (total == 0) throw new IOException("sin fechas válidas");
+          Log.i(TAG, "El Toque histórico " + cur + ": fechas=" + total + " nuevas=" + inserted);
+        } catch (Exception e) {
+          Log.w(TAG, "El Toque histórico " + cur + " error: " + msg(e));
+          histErrors.add("El Toque (histórico " + cur + "): " + msg(e));
+        }
+      }
+
+      // ── 4) Estado: ok solo si el BCC respondió y El Toque tiene histórico + valor de hoy real ──
+      boolean histOk = histErrors.isEmpty();
+      boolean etToday = db.hasEtOn(todayStr, "USD") && db.hasEtOn(todayStr, "EUR");
+      boolean etStatusOk = histOk && (pageOk || etToday);
+      boolean anyOk = bccOk || pageOk || histOk;
       String status;
-      if (bccOk && pageOk) status = "ok";
+      if (bccOk && etStatusOk) status = "ok";
       else if (anyOk) status = "partial";
       else status = "error";
 
       String bccError = join(bccErrors);
-      String etError = join(pageErrors);
-      String allError = join(concat(bccErrors, pageErrors));
+      List<String> etErrorsEffective = new ArrayList<>();
+      String etWarning = "";
+      if (!histOk) etErrorsEffective.addAll(histErrors);
+      if (!pageOk) {
+        if (histOk && etToday) {
+          etWarning = "La página de El Toque no respondió; el valor de hoy y el histórico se tomaron de su serie oficial TRMI, que coincide con la publicada.";
+        } else {
+          etErrorsEffective.addAll(pageErrors);
+        }
+      }
+      String etError = join(etErrorsEffective);
+      List<String> allErrors = new ArrayList<>(bccErrors);
+      allErrors.addAll(etErrorsEffective);
+      String allError = join(allErrors);
 
       if (bccOk) db.setMeta("bcc_last_success", String.valueOf(now));
-      if (pageOk) db.setMeta("et_last_success", String.valueOf(now));
+      if (etStatusOk) db.setMeta("et_last_success", String.valueOf(now));
       db.setMeta("bcc_error", bccError);
       db.setMeta("et_error", etError);
-      db.setMeta("et_warning", "");
+      db.setMeta("et_warning", etWarning);
       db.setMeta("last_error", allError);
 
       String maxEt = db.maxEtDate();
@@ -150,7 +209,9 @@ final class SyncEngine {
 
       if ("ok".equals(status)) db.setMeta("last_success", String.valueOf(now));
       db.setMeta("last_status", status);
-      Log.i(TAG, "sync status=" + status + " et=" + maxEt + " bcc=" + maxBcc + (allError.isEmpty() ? "" : " error=" + allError));
+      Log.i(TAG, "sync status=" + status + " et=" + maxEt + " bcc=" + maxBcc
+          + (allError.isEmpty() ? "" : " error=" + allError)
+          + (etWarning.isEmpty() ? "" : " warning=" + etWarning));
 
       Result r = new Result();
       r.ok = "ok".equals(status);

@@ -17,6 +17,11 @@ final class Http {
 
   static String get(String url, String userAgent, String accept, String acceptLanguage,
                     int connectTimeoutMs, int readTimeoutMs) throws IOException {
+    return get(url, userAgent, accept, acceptLanguage, null, connectTimeoutMs, readTimeoutMs);
+  }
+
+  static String get(String url, String userAgent, String accept, String acceptLanguage, String origin,
+                    int connectTimeoutMs, int readTimeoutMs) throws IOException {
     HttpURLConnection c = null;
     try {
       c = (HttpURLConnection) new URL(url).openConnection();
@@ -28,6 +33,7 @@ final class Http {
       if (userAgent != null) c.setRequestProperty("User-Agent", userAgent);
       if (accept != null) c.setRequestProperty("Accept", accept);
       if (acceptLanguage != null) c.setRequestProperty("Accept-Language", acceptLanguage);
+      if (origin != null) c.setRequestProperty("Origin", origin);
       c.setRequestProperty("Cache-Control", "no-cache");
       int code = c.getResponseCode();
       if (code != 200) {

@@ -127,4 +127,36 @@ final class Sources {
     }
     return out;
   }
+
+  /**
+   * Serie histórica oficial TRMI de El Toque (API histórica del gráfico, v1):
+   * [{_id: "YYYY-MM-DD", cur: "USD"|"ECU", median: número, count_values: n, trmi: "true"}, ...].
+   * Sus valores coinciden con el TRMI publicado en la página oficial.
+   */
+  static List<EtPoint> parseTrmiHistory(String json, String cur) throws Exception {
+    List<EtPoint> out = new ArrayList<>();
+    JSONArray arr = new JSONArray(json);
+    for (int i = 0; i < arr.length(); i++) {
+      JSONObject o = arr.optJSONObject(i);
+      if (o == null) continue;
+      String fecha = o.optString("_id", "");
+      if (!ISO_DATE.matcher(fecha).matches()) continue;
+      if (o.isNull("median")) continue;
+      double v = o.optDouble("median", Double.NaN);
+      if (Double.isNaN(v) || v <= 0) continue;
+      EtPoint p = new EtPoint();
+      p.d = fecha;
+      p.v = v;
+      p.n = null;
+      if (!o.isNull("count_values")) {
+        int n = o.optInt("count_values", -1);
+        if (n >= 0) p.n = n;
+      }
+      out.add(p);
+    }
+    Collections.sort(out, new Comparator<EtPoint>() {
+      @Override public int compare(EtPoint a, EtPoint b) { return a.d.compareTo(b.d); }
+    });
+    return out;
+  }
 }

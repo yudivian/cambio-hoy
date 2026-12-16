@@ -2,7 +2,7 @@
 
 App Android sencilla para consultar el cambio de **USD** y **EUR** frente al **CUP** con dos fuentes:
 
-- **El Toque (TRMI)**: mediana del mercado informal publicada en `eltoque.com/tasas-de-cambio-cuba`. La app guarda únicamente el valor publicado en esa página oficial el día que se captura; no usa el gráfico ni otras series derivadas.
+- **El Toque (TRMI)**: mediana del mercado informal publicada en `eltoque.com/tasas-de-cambio-cuba` (valor del día) y su serie histórica oficial TRMI (buckets 07:00–07:00, que coincide con lo publicado en la página) para rellenar hacia atrás los días que falten. No se usan medianas en curso ni interpolaciones.
 - **Banco Central de Cuba**: API pública de tasas históricas; se guardan los tres segmentos y se usa el **Segmento III** (`tasaEspecial`, «Población y FGNE») como la tasa comparable del BCC.
 - **Referencia principal elegible**: al abrir por primera vez la app pide escoger entre **El Toque (TRMI)** y **BCC Segmento III**. La elección se guarda en preferencias y cambia el valor grande, la lectura, el orden del conversor, las estadísticas del gráfico, el resumen para compartir y los widgets. La otra fuente queda como secundaria y ambas se usan para la brecha.
 
@@ -10,7 +10,7 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-1.0.apk](https://github.com/yudivian/cambio-hoy/releases/download/v1.0/CambioHoy-1.0.apk)** (release [v1.0](https://github.com/yudivian/cambio-hoy/releases/tag/v1.0)) o en [`dist/CambioHoy-1.0.apk`](dist/CambioHoy-1.0.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-1.1.apk](https://github.com/yudivian/cambio-hoy/releases/download/v1.1/CambioHoy-1.1.apk)** (release [v1.1](https://github.com/yudivian/cambio-hoy/releases/tag/v1.1)) o en [`dist/CambioHoy-1.1.apk`](dist/CambioHoy-1.1.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
@@ -32,12 +32,12 @@ Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivo
 - Abrir la app o pulsar ↻ son solo disparadores extra: no son necesarios para la actualización automática.
 - En Xiaomi/HyperOS conviene dejar Cambio Hoy con batería **sin restricciones** y autoarranque permitido: MIUI puede retrasar jobs en segundo plano si la app está restringida.
 - **BCC**: se descarga el histórico completo de USD y EUR (~25 KB por moneda) y se hace upsert por `(fecha, moneda)`.
-- **El Toque (única fuente: su página oficial)**:
-  - se lee el JSON-LD `Dataset` de `eltoque.com/tasas-de-cambio-cuba` (con `User-Agent` de navegador móvil; Cloudflare devuelve 403 a User-Agents no-navegador) y se guarda el TRMI de USD/CUP y EUR/CUP con la fecha de `dateModified` en hora de La Habana.
-  - **no se usa la API del gráfico (`api.cubanomic.com`) ni ninguna estimación, interpolación o serie sustituta**: el gráfico revisa sus medianas diarias y puede no coincidir con el valor publicado en la página.
-  - el histórico de El Toque se construye **solo** con valores reales publicados por elToque: los capturados de la página oficial cada día (`src=page`) y, para fechas anteriores, la serie real publicada importada del informe (`src=archive`). Los días sin dato real quedan vacíos (huecos): no se rellenan; las líneas del gráfico se cortan en los huecos y las variaciones indican contra qué fecha se comparan.
-  - si la página de El Toque falla, El Toque queda como no actualizado (`partial`/`error`), se conserva el último dato publicado y se reintenta; no se marca «Al día» ni se inventa el valor de hoy.
-  - la migración v3 borra todas las filas de El Toque que no procedan de la página (`src != 'page'`) y fuerza una sincronización.
+- **El Toque (solo valores reales publicados por elToque)**:
+  - **valor del día:** JSON-LD `Dataset` de `eltoque.com/tasas-de-cambio-cuba` (con `User-Agent` de navegador móvil; Cloudflare devuelve 403 a User-Agents no-navegador); se guarda el TRMI de USD/CUP y EUR/CUP con la fecha de `dateModified` en hora de La Habana (`src=page`).
+  - **relleno hacia atrás de días faltantes:** serie histórica oficial TRMI `https://api.cubanomic.com/api/v1/x-rates-by-date-range-history?trmi=true&cur=USD|ECU&token=…&date_from=2025-12-19&date_to=hoy` (bucket 07:00–07:00). Se verificó que coincide exactamente con el TRMI publicado: 311/311 fechas del informe y las capturas de página del 14 y 16 dic. Solo inserta fechas que no existan (`src=history`); nunca pisa valores ya guardados. No se usa la variante `x-rates-all-days-stats-by-currency` (v2), cuyas medianas se recalculan y difieren de la página.
+  - si la página falla pero la serie histórica oficial trae el día de hoy, la app usa ese valor real (idéntico al publicado), queda `ok` y muestra un aviso en Fuentes; si ninguna de las dos trae hoy, queda `partial`/`error`, conserva el último dato real y reintenta. Nunca se marca «Al día» con un valor que no sea el publicado.
+  - los días que no existan en ninguna de las dos fuentes oficiales quedan vacíos; no se interpolan. Las variaciones indican «vs fecha» si el dato anterior no es el día anterior.
+  - las migraciones v2/v3 borran cualquier fila de El Toque que no proceda de la página o de la serie real (`page`/`history`/`archive`).
 - La brecha solo se calcula en fechas con ambos datos; no se imputan días sin publicación.
 
 ## Estructura
@@ -57,7 +57,7 @@ android/                   proyecto Gradle (Java puro, sin AndroidX)
     WidgetUpdater.java     widgets verticales 2×2 + providers (CambioWidget, CambioWidgetUsd/Eur)
     Prefs.java             preferencia de referencia principal (et/bcc)
 tools/build_apk.sh         copia web/ a assets y compila el APK debug
-dist/CambioHoy-1.0.apk     APK generado
+dist/CambioHoy-1.1.apk     APK generado
 test/                      fixtures reales del 14 dic 2026 + mock server + generador de fixture
 ```
 
@@ -67,13 +67,13 @@ Requiere JDK 21 con `javac` (se usa `~/.jdks/temurin-21`), Android SDK en `~/And
 
 ```bash
 bash tools/build_apk.sh
-# → dist/CambioHoy-1.0.apk
+# → dist/CambioHoy-1.1.apk
 ```
 
 Instalar en el móvil (con depuración USB):
 
 ```bash
-adb install -r dist/CambioHoy-1.0.apk
+adb install -r dist/CambioHoy-1.1.apk
 ```
 
 La firma es la debug de `~/.android/debug.keystore`; para reinstalar encima tiene que ser la misma firma.

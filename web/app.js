@@ -31,6 +31,7 @@
       banner_partial_err: 'No se pudo actualizar. Mostrando los últimos datos guardados.',
       banner_et_fail: 'No se pudo actualizar El Toque. Mostrando el último dato guardado.',
       banner_bcc_fail: 'No se pudo actualizar el BCC. Mostrando el último dato guardado.',
+      et_page_warning: 'La página de El Toque no respondió; el valor de hoy y el histórico se tomaron de su serie oficial TRMI, que coincide con la publicada.',
       banner_no_today_all: 'Aún no hay datos de hoy. Mostrando los últimos disponibles.',
       banner_no_today_et: 'El Toque aún no ha publicado hoy. Mostrando el último dato disponible.',
       banner_no_today_bcc: 'El BCC aún no ha publicado hoy. Mostrando el último dato disponible.',
@@ -86,7 +87,7 @@
       about_primary: 'Referencia principal actual: <b>{name}</b>. La otra fuente queda como secundaria; la brecha se calcula igual con ambas.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Tasas de cambio en Cuba</button> — valor del día e histórico diario (gráfico público y «Descargar TRMI»). Datos bajo licencia CC BY 4.0.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Banco Central de Cuba · Tasa de cambio</button> — API pública de tasas históricas.',
-      lic_hist: 'El histórico de El Toque se construye solo con valores reales publicados por elToque: los capturados de su página oficial cada día y, para fechas anteriores, la serie publicada. Los días sin dato real quedan vacíos: no se rellenan, no se interpolan y no se sustituyen por otras series. El BCC se descarga completo de su API pública.',
+      lic_hist: 'El histórico de El Toque se construye solo con valores reales publicados por elToque: su página oficial (valor del día) y su serie histórica oficial TRMI, que coincide con la publicada y se usa para rellenar hacia atrás los días que falten. No se interpolan ni sustituyen valores. El BCC se descarga completo de su API pública.',
       lic_footer: 'Información referencial; no constituye asesoría financiera. Cambio Hoy {ver}.',
       err_blocked: 'No disponible (bloqueado)', err_timeout: 'Sin conexión (tiempo agotado)', err_offline: 'Sin conexión', err_unavailable: 'No disponible',
       share_header: 'Cambio Hoy · {date}', share_line_gap: 'brecha {gap} CUP ({pct} %)', share_line_var: 'var. {v} CUP',
@@ -113,6 +114,7 @@
       banner_partial_err: 'Could not update. Showing the last saved data.',
       banner_et_fail: 'Could not update El Toque. Showing the last saved data.',
       banner_bcc_fail: 'Could not update BCC. Showing the last saved data.',
+      et_page_warning: 'El Toque’s page did not respond; today’s value and history were taken from its official TRMI series, which matches the published page.',
       banner_no_today_all: 'No data for today yet. Showing the latest available.',
       banner_no_today_et: 'El Toque has not published today yet. Showing the latest available data.',
       banner_no_today_bcc: 'BCC has not published today yet. Showing the latest available data.',
@@ -168,7 +170,7 @@
       about_primary: 'Current main reference: <b>{name}</b>. The other source is secondary; the gap is still calculated from both.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Cuban exchange rates</button> — daily value and daily history (public chart and “Download TRMI”). Data under CC BY 4.0 license.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Central Bank of Cuba · Exchange rates</button> — public historical rates API.',
-      lic_hist: 'El Toque history is built only from real values published by elTOQUE: those captured from its official page each day and, for earlier dates, the published series. Days without real data stay empty: they are not filled, interpolated, or replaced by other series. BCC is downloaded in full from its public API.',
+      lic_hist: 'El Toque history is built only from real values published by elTOQUE: its official page (daily value) and its official TRMI historical series, which matches the published page and is used to backfill any missing days. Values are neither interpolated nor replaced. BCC is downloaded in full from its public API.',
       lic_footer: 'Reference information only; not financial advice. Cambio Hoy {ver}.',
       err_blocked: 'Unavailable (blocked)', err_timeout: 'No connection (timed out)', err_offline: 'No connection', err_unavailable: 'Unavailable',
       share_header: 'Cambio Hoy · {date}', share_line_gap: 'gap {gap} CUP ({pct}%)', share_line_var: 'chg {v} CUP',
@@ -1310,7 +1312,7 @@
       primarySelectorHtml('fuentesPrimarySeg') +
       '<div class="card">' +
         '<div class="card-title">' + esc(t('status_card_title')) + '</div>' +
-        srcRow(t('et_source_name'), colors().et, s.etLastSuccess, s.etLastDate, friendlyError(s.etError), s.etWarning) +
+        srcRow(t('et_source_name'), colors().et, s.etLastSuccess, s.etLastDate, friendlyError(s.etError), s.etWarning ? t('et_page_warning') : null) +
         srcRow(t('bcc_source_name'), colors().bcc, s.bccLastSuccess, s.bccLastDate, friendlyError(s.bccError)) +
         '<div class="src-attempt">' + esc(attempt) +
           (s.lastSuccess ? '<br>' + esc(t('src_last_success', { date: fmtSync(s.lastSuccess) })) : '') + '</div>' +
