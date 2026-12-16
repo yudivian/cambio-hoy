@@ -4,8 +4,8 @@
   <string name="widget_combined_label">Dólar y euro</string>
   <string name="widget_usd_label">Dólar</string>
   <string name="widget_eur_label">Euro</string>
-  <string name="widget_combined_desc">Cotización del dólar y el euro: El Toque, BCC Seg. III y variación, cada valor con su fuente y fecha (sin brecha), con la fecha y hora de actualización.</string>
-  <string name="widget_usd_desc">Cotización del dólar: El Toque, BCC Seg. III y variación, cada valor con su fuente y fecha (sin brecha), con la fecha y hora de actualización.</string>
-  <string name="widget_eur_desc">Cotización del euro: El Toque, BCC Seg. III y variación, cada valor con su fuente y fecha (sin brecha), con la fecha y hora de actualización.</string>
+  <string name="widget_combined_desc">Cotización del dólar y el euro: El Toque, BCC Seg. III y variación; cada valor con su fuente y fecha y la hora de actualización (sin brecha).</string>
+  <string name="widget_usd_desc">Cotización del dólar: El Toque, BCC Seg. III y variación; cada valor con su fuente y fecha y la hora de actualización (sin brecha).</string>
+  <string name="widget_eur_desc">Cotización del euro: El Toque, BCC Seg. III y variación; cada valor con su fuente y fecha y la hora de actualización (sin brecha).</string>
   <string name="share_chooser">Compartir resumen</string>
 </resources>

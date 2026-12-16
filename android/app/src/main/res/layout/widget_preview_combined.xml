@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vista previa estática que muestra el selector de widgets (misma estructura que widget_combined; sin brecha). -->
+<!-- Vista previa estática que muestra el selector de widgets (misma estructura que widget_combined; sin brecha y sin fecha general). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
   android:background="@drawable/widget_bg"
   android:gravity="center_vertical"
   android:orientation="vertical"
-  android:paddingLeft="14dp"
+  android:paddingLeft="12dp"
   android:paddingTop="11dp"
-  android:paddingRight="14dp"
+  android:paddingRight="12dp"
   android:paddingBottom="9dp">
 
   <LinearLayout
@@ -56,7 +56,7 @@
       android:includeFontPadding="false"
       android:text="970,00"
       android:textColor="@color/text_primary"
-      android:textSize="20sp"
+      android:textSize="19sp"
       android:textStyle="bold" />
 
     <TextView
@@ -64,9 +64,18 @@
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
-      android:text="CUP · 14 dic"
+      android:text="CUP"
       android:textColor="@color/text_secondary"
-      android:textSize="9.5sp" />
+      android:textSize="9sp" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="2dp"
+      android:layout_marginBottom="2dp"
+      android:text="· 14 dic"
+      android:textColor="@color/text_secondary"
+      android:textSize="9sp" />
   </LinearLayout>
 
   <TextView
@@ -123,7 +132,7 @@
       android:includeFontPadding="false"
       android:text="1.010,00"
       android:textColor="@color/text_primary"
-      android:textSize="20sp"
+      android:textSize="19sp"
       android:textStyle="bold" />
 
     <TextView
@@ -131,9 +140,18 @@
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
-      android:text="CUP · 14 dic"
+      android:text="CUP"
       android:textColor="@color/text_secondary"
-      android:textSize="9.5sp" />
+      android:textSize="9sp" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="2dp"
+      android:layout_marginBottom="2dp"
+      android:text="· 14 dic"
+      android:textColor="@color/text_secondary"
+      android:textSize="9sp" />
   </LinearLayout>
 
   <TextView
@@ -155,7 +173,7 @@
       android:layout_width="0dp"
       android:layout_height="wrap_content"
       android:layout_weight="1"
-      android:text="Actualizado 14 dic"
+      android:text="Actualizado"
       android:textColor="@color/date_text"
       android:textSize="10sp"
       android:textStyle="bold" />

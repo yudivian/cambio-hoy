@@ -10,7 +10,7 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-1.3.apk](https://github.com/yudivian/cambio-hoy/releases/download/v1.3/CambioHoy-1.3.apk)** (release [v1.3](https://github.com/yudivian/cambio-hoy/releases/tag/v1.3)) o en [`dist/CambioHoy-1.3.apk`](dist/CambioHoy-1.3.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-1.4.apk](https://github.com/yudivian/cambio-hoy/releases/download/v1.4/CambioHoy-1.4.apk)** (release [v1.4](https://github.com/yudivian/cambio-hoy/releases/tag/v1.4)) o en [`dist/CambioHoy-1.4.apk`](dist/CambioHoy-1.4.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
@@ -23,7 +23,7 @@ Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivo
 - **Fuentes / Ajustes**: tema **Sistema / Claro / Oscuro**, idioma **Español / English**, referencia principal, estado de sincronización por fuente y secciones plegables con la explicación de segmentos del BCC, licencia CC BY 4.0 de elTOQUE y enlaces. El tema y el idioma se guardan en preferencias; la interfaz y los widgets se traducen (los nombres del selector de widgets siguen el idioma del sistema).
 - **Compartir**: resumen del día como texto para WhatsApp/Telegram; cada valor lleva su fuente y su fecha, la variación indica contra qué fecha se compara y la brecha solo aparece con la fecha de la última fecha común (o «— (sin fecha común)»).
 - **Colores de variación**: sube = verde, baja = rojo, sin cambios = gris, en tarjetas, gráfico, conversor y widgets.
-- **Widgets**: verticales 2×2 reales (con fondo semitransparente): «Dólar y euro» y los individuales «Dólar» y «Euro». Cada valor muestra su propia fuente y su propia fecha: valor principal (último dato real de la fuente principal + su fecha), otra fuente (+ su fecha) y pie «Actualizado {fecha} · {hora}» con ⚠ si la sincronización no quedó ok. **No muestran brecha**: la brecha solo se muestra en la app (tarjetas, gráfico, conversor y resumen). Incluyen descripción y vista previa en el selector de widgets; todo el widget abre la app.
+- **Widgets**: verticales 2×2 reales (con fondo semitransparente): «Dólar y euro» y los individuales «Dólar» y «Euro». Cada valor muestra su propia fuente y su propia fecha: valor principal con `CUP · fecha`, otra fuente con su valor y fecha y pie «Actualizado · {hora}» (solo hora del último intento; sin fecha general) con ⚠ si la sincronización no quedó ok o falta el dato de hoy en alguna fuente. El widget individual muestra la fecha del valor principal en una línea propia («Dato del {fecha}»). **No muestran brecha**: la brecha solo se muestra en la app (tarjetas, gráfico, conversor y resumen). Incluyen descripción y vista previa en el selector de widgets; todo el widget abre la app.
 
 ## Sincronización
 
@@ -57,7 +57,7 @@ android/                   proyecto Gradle (Java puro, sin AndroidX)
     WidgetUpdater.java     widgets verticales 2×2 + providers (CambioWidget, CambioWidgetUsd/Eur)
     Prefs.java             preferencia de referencia principal (et/bcc)
 tools/build_apk.sh         copia web/ a assets y compila el APK debug
-dist/CambioHoy-1.3.apk     APK generado
+dist/CambioHoy-1.4.apk     APK generado
 test/                      fixtures reales del 14 dic 2026 + mock server + generador de fixture
 ```
 
@@ -67,13 +67,13 @@ Requiere JDK 21 con `javac` (se usa `~/.jdks/temurin-21`), Android SDK en `~/And
 
 ```bash
 bash tools/build_apk.sh
-# → dist/CambioHoy-1.3.apk
+# → dist/CambioHoy-1.4.apk
 ```
 
 Instalar en el móvil (con depuración USB):
 
 ```bash
-adb install -r dist/CambioHoy-1.3.apk
+adb install -r dist/CambioHoy-1.4.apk
 ```
 
 La firma es la debug de `~/.android/debug.keystore`; para reinstalar encima tiene que ser la misma firma.
@@ -92,7 +92,7 @@ El servidor sirve `web/` y `/api/data` con el fixture. En el APK, `/api/data` se
 - El Toque está detrás de Cloudflare: si se bloquea o cambia su HTML, la app puede usar la serie histórica oficial TRMI (mismo TRMI publicado, con aviso en Fuentes) para el valor del día y rellenar los días faltantes; si tampoco puede acceder a esa API (p. ej. red móvil sin VPN), conserva el último dato real, marca la fuente como no actualizada y reintenta. Nunca inventa ni sustituye valores.
 - Los errores visibles son cortos («Sin conexión», «No disponible»); el detalle técnico queda en logcat (tag `CambioHoy`) y no se muestra en la interfaz.
 - El histórico de El Toque combina capturas de la página oficial (`src=page`) con la serie histórica oficial TRMI (`src=history`), verificada idéntica a la página y al informe; no se usa la serie del gráfico que recalcula medianas (`x-rates-all-days-stats-by-currency`).
-- Los widgets muestran cada valor con su propia fuente y su propia fecha: el valor principal con la fecha de su último dato real, la otra fuente con su fecha y al pie «Actualizado {fecha} · {hora}» del último intento, en ámbar con `⚠` si la sincronización no quedó ok. No muestran brecha: la brecha es solo de la app y corresponde a la última fecha con datos de ambas fuentes, indicada como «Brecha al {fecha}». Si no hay fecha común, la app muestra «—» y «Sin fecha común»; nunca se compara un valor de una fecha con otro de otra.
+- Los widgets muestran cada valor con su propia fuente y su propia fecha: el valor principal con la fecha de su último dato real, la otra fuente con su fecha y al pie «Actualizado · {hora}» (solo hora, sin fecha general) del último intento, en ámbar con `⚠` si la sincronización no quedó ok o falta el dato de hoy en alguna fuente. No muestran brecha: la brecha es solo de la app y corresponde a la última fecha con datos de ambas fuentes, indicada como «Brecha al {fecha}». Si no hay fecha común, la app muestra «—» y «Sin fecha común»; nunca se compara un valor de una fecha con otro de otra.
 
 ## Licencia
 

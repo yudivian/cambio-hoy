@@ -28,11 +28,6 @@ final class TimeUtil {
     return Instant.ofEpochMilli(epochMillis).atZone(HAVANA).toLocalDate().toString();
   }
 
-  /** Fecha local del teléfono (YYYY-MM-DD) para la hora de actualización. */
-  static String deviceDateOf(long epochMillis) {
-    return Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate().toString();
-  }
-
   /** Hora local del teléfono (para mostrar «actualizado»); las fechas de datos siguen en hora de La Habana. */
   static String hhmm(long epochMillis) {
     return Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).format(HHMM);

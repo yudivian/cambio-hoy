@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vista previa estática del widget de una moneda (misma estructura que widget_single; sin brecha). -->
+<!-- Vista previa estática del widget de una moneda (misma estructura que widget_single; sin brecha y sin fecha general). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
@@ -56,7 +56,7 @@
       android:includeFontPadding="false"
       android:text="970,00"
       android:textColor="@color/text_primary"
-      android:textSize="22sp"
+      android:textSize="24sp"
       android:textStyle="bold" />
 
     <TextView
@@ -64,15 +64,23 @@
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
-      android:text="CUP · 14 dic"
+      android:text="CUP"
       android:textColor="@color/text_secondary"
-      android:textSize="9.5sp" />
+      android:textSize="10sp" />
   </LinearLayout>
 
   <TextView
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
+    android:layout_marginTop="2dp"
+    android:text="Dato del 14 dic"
+    android:textColor="@color/text_secondary"
+    android:textSize="10sp" />
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
     android:text="BCC 922,00 · 14 dic"
     android:textColor="@color/text_secondary"
     android:textSize="11sp" />
@@ -80,7 +88,7 @@
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
+    android:layout_marginTop="10dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
@@ -88,7 +96,7 @@
       android:layout_width="0dp"
       android:layout_height="wrap_content"
       android:layout_weight="1"
-      android:text="Actualizado 14 dic"
+      android:text="Actualizado"
       android:textColor="@color/date_text"
       android:textSize="10.5sp"
       android:textStyle="bold" />

@@ -13,9 +13,10 @@ import java.util.Locale;
 
 /**
  * Widgets verticales 2×2. Cada valor muestra su propia fuente y su propia fecha:
- * - valor grande: última observación real de la fuente principal + su fecha;
+ * - valor grande: última observación real de la fuente principal + «CUP · fecha»;
  * - línea secundaria: última observación real de la otra fuente + su fecha;
- * - pie: «Actualizado {fecha} · {hora}» (último intento), con ⚠ si la sincronización no quedó ok.
+ * - pie: «Actualizado · {hora}» (solo hora del último intento; sin fecha general), con ⚠ si la
+ *   sincronización no quedó ok o falta el dato de hoy en alguna fuente.
  * No se muestra brecha en los widgets: la brecha solo aparece en la app, calculada en la última
  * fecha con datos de ambas fuentes.
  */
@@ -66,7 +67,6 @@ final class WidgetUpdater {
     return (neg ? "−" : "") + sb + "," + dec;
   }
 
-
   static String chgText(Double chg) {
     if (chg == null) return "";
     if (Math.abs(chg) < 0.005) return "— " + fmt(0.0);
@@ -79,10 +79,17 @@ final class WidgetUpdater {
     return chg > 0 ? ctx.getColor(R.color.up) : ctx.getColor(R.color.down);
   }
 
-  /** "CUP · 16 dic" (o solo "CUP" si no hay fecha). */
-  private static String dateLabel(String date, String lang) {
-    if (date == null) return "CUP";
-    return "CUP · " + TimeUtil.shortDate(date, lang);
+  /** Fecha junto al valor principal: "· 16 dic" (el "CUP" va en su propia vista). */
+  private static String dateText(String date, String lang) {
+    if (date == null) return "";
+    return "· " + TimeUtil.shortDate(date, lang);
+  }
+
+  /** Fecha del valor principal en el widget individual: "Dato del 16 dic" / "Data from Dec 16". */
+  private static String singleDateText(String date, String lang) {
+    if (date == null) return "";
+    boolean en = "en".equals(lang);
+    return (en ? "Data from " : "Dato del ") + TimeUtil.shortDate(date, lang);
   }
 
   /** Línea de la otra fuente con su PROPIA fecha. */
@@ -95,15 +102,14 @@ final class WidgetUpdater {
     return "BCC " + fmt(c.bccVal) + (c.bccDate != null ? " · " + TimeUtil.shortDate(c.bccDate, lang) : "");
   }
 
-
-  /** Pie (fecha): día del último intento de actualización (no es la fecha de los valores). */
-  private static String updatedDateText(long attempt, String lang) {
+  /** Pie (etiqueta): solo indica que es la hora de actualización; sin fecha general. */
+  private static String updatedLabelText(long attempt, String lang) {
     boolean en = "en".equals(lang);
     if (attempt <= 0) return en ? "Tap to update" : "Toca para actualizar";
-    return (en ? "Updated " : "Actualizado ") + TimeUtil.shortDate(TimeUtil.deviceDateOf(attempt), lang);
+    return en ? "Updated" : "Actualizado";
   }
 
-  /** Pie (hora): hora del último intento, con ⚠ si la sincronización no quedó ok. */
+  /** Pie (hora): hora del último intento, con ⚠ si la sincronización no quedó ok o falta el dato de hoy. */
   private static String updatedTimeText(long attempt, boolean warn) {
     if (attempt <= 0) return "";
     return "· " + TimeUtil.hhmm(attempt) + (warn ? " ⚠" : "");
@@ -135,11 +141,17 @@ final class WidgetUpdater {
     CurData eur = load(db, "EUR");
     boolean primaryBcc = "bcc".equals(Prefs.primary(ctx));
     boolean ok = "ok".equals(db.getMeta("last_status"));
+    String today = TimeUtil.todayStr();
+    boolean warn = !ok
+        || usd.etDate == null || usd.bccDate == null
+        || eur.etDate == null || eur.bccDate == null
+        || !today.equals(usd.etDate) || !today.equals(usd.bccDate)
+        || !today.equals(eur.etDate) || !today.equals(eur.bccDate);
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
     String lang = Prefs.lang(ctx);
     String primLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
-    String footerDate = updatedDateText(attempt, lang);
-    String footerTime = updatedTimeText(attempt, !ok);
+    String footerLabel = updatedLabelText(attempt, lang);
+    String footerTime = updatedTimeText(attempt, warn);
 
     Double uVal = primaryBcc ? usd.bccVal : usd.etVal;
     Double uChg = primaryBcc ? usd.bccChange : usd.etChange;
@@ -154,17 +166,19 @@ final class WidgetUpdater {
       v.setTextViewText(R.id.wEurSrc, primLabel);
       v.setTextViewText(R.id.wUsdVal, fmt(uVal));
       v.setTextViewText(R.id.wEurVal, fmt(eVal));
-      v.setTextViewText(R.id.wUsdDate, dateLabel(uDate, lang));
-      v.setTextViewText(R.id.wEurDate, dateLabel(eDate, lang));
+      v.setTextViewText(R.id.wUsdUnit, "CUP");
+      v.setTextViewText(R.id.wEurUnit, "CUP");
+      v.setTextViewText(R.id.wUsdDate, dateText(uDate, lang));
+      v.setTextViewText(R.id.wEurDate, dateText(eDate, lang));
       v.setTextViewText(R.id.wUsdChg, chgText(uChg));
       v.setTextViewText(R.id.wEurChg, chgText(eChg));
       v.setTextColor(R.id.wUsdChg, chgColor(ctx, uChg));
       v.setTextColor(R.id.wEurChg, chgColor(ctx, eChg));
       v.setTextViewText(R.id.wUsdMeta, secondText(usd, primaryBcc, lang));
       v.setTextViewText(R.id.wEurMeta, secondText(eur, primaryBcc, lang));
-      v.setTextViewText(R.id.wFooterDate, footerDate);
+      v.setTextViewText(R.id.wFooterDate, footerLabel);
       v.setTextViewText(R.id.wFooterTime, footerTime);
-      int footerColor = ok ? ctx.getColor(R.color.text_secondary) : ctx.getColor(R.color.warn);
+      int footerColor = warn ? ctx.getColor(R.color.warn) : ctx.getColor(R.color.text_secondary);
       v.setTextColor(R.id.wFooterDate, footerColor);
       v.setTextColor(R.id.wFooterTime, footerColor);
       v.setOnClickPendingIntent(R.id.wRoot, openApp(ctx));
@@ -178,14 +192,18 @@ final class WidgetUpdater {
     CurData c = load(db, cur);
     boolean primaryBcc = "bcc".equals(Prefs.primary(ctx));
     boolean ok = "ok".equals(db.getMeta("last_status"));
+    String today = TimeUtil.todayStr();
+    boolean warn = !ok
+        || c.etDate == null || c.bccDate == null
+        || !today.equals(c.etDate) || !today.equals(c.bccDate);
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
     String lang = Prefs.lang(ctx);
     String srcLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
     Double val = primaryBcc ? c.bccVal : c.etVal;
     Double chg = primaryBcc ? c.bccChange : c.etChange;
     String date = primaryBcc ? c.bccDate : c.etDate;
-    String footerDate = updatedDateText(attempt, lang);
-    String footerTime = updatedTimeText(attempt, !ok);
+    String footerLabel = updatedLabelText(attempt, lang);
+    String footerTime = updatedTimeText(attempt, warn);
 
     for (int id : ids) {
       RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_single);
@@ -193,13 +211,14 @@ final class WidgetUpdater {
       v.setTextColor(R.id.wSingleCur, ctx.getColor(colorRes));
       v.setTextViewText(R.id.wSingleSrc, srcLabel);
       v.setTextViewText(R.id.wSingleVal, fmt(val));
-      v.setTextViewText(R.id.wSingleDate, dateLabel(date, lang));
+      v.setTextViewText(R.id.wSingleUnit, "CUP");
+      v.setTextViewText(R.id.wSingleDate, singleDateText(date, lang));
       v.setTextViewText(R.id.wSingleChg, chgText(chg));
       v.setTextColor(R.id.wSingleChg, chgColor(ctx, chg));
       v.setTextViewText(R.id.wSingleSecond, secondText(c, primaryBcc, lang));
-      v.setTextViewText(R.id.wSingleFooterDate, footerDate);
+      v.setTextViewText(R.id.wSingleFooterDate, footerLabel);
       v.setTextViewText(R.id.wSingleFooterTime, footerTime);
-      int footerColor = ok ? ctx.getColor(R.color.text_secondary) : ctx.getColor(R.color.warn);
+      int footerColor = warn ? ctx.getColor(R.color.warn) : ctx.getColor(R.color.text_secondary);
       v.setTextColor(R.id.wSingleFooterDate, footerColor);
       v.setTextColor(R.id.wSingleFooterTime, footerColor);
       v.setOnClickPendingIntent(R.id.wSingleRoot, openApp(ctx));

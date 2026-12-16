@@ -6,9 +6,9 @@
   android:background="@drawable/widget_bg"
   android:gravity="center_vertical"
   android:orientation="vertical"
-  android:paddingLeft="14dp"
+  android:paddingLeft="12dp"
   android:paddingTop="11dp"
-  android:paddingRight="14dp"
+  android:paddingRight="12dp"
   android:paddingBottom="9dp">
 
   <!-- USD -->
@@ -64,19 +64,30 @@
       android:maxLines="1"
       android:text="—"
       android:textColor="@color/text_primary"
-      android:textSize="20sp"
+      android:textSize="19sp"
       android:textStyle="bold" />
 
     <TextView
-      android:id="@+id/wUsdDate"
+      android:id="@+id/wUsdUnit"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
       android:maxLines="1"
-      android:text="CUP · 14 dic"
+      android:text="CUP"
       android:textColor="@color/text_secondary"
-      android:textSize="9.5sp" />
+      android:textSize="9sp" />
+
+    <TextView
+      android:id="@+id/wUsdDate"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="2dp"
+      android:layout_marginBottom="2dp"
+      android:maxLines="1"
+      android:text="· 14 dic"
+      android:textColor="@color/text_secondary"
+      android:textSize="9sp" />
   </LinearLayout>
 
   <TextView
@@ -144,19 +155,30 @@
       android:maxLines="1"
       android:text="—"
       android:textColor="@color/text_primary"
-      android:textSize="20sp"
+      android:textSize="19sp"
       android:textStyle="bold" />
 
     <TextView
-      android:id="@+id/wEurDate"
+      android:id="@+id/wEurUnit"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_marginLeft="4dp"
       android:layout_marginBottom="2dp"
       android:maxLines="1"
-      android:text="CUP · 14 dic"
+      android:text="CUP"
       android:textColor="@color/text_secondary"
-      android:textSize="9.5sp" />
+      android:textSize="9sp" />
+
+    <TextView
+      android:id="@+id/wEurDate"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginLeft="2dp"
+      android:layout_marginBottom="2dp"
+      android:maxLines="1"
+      android:text="· 14 dic"
+      android:textColor="@color/text_secondary"
+      android:textSize="9sp" />
   </LinearLayout>
 
   <TextView
@@ -184,7 +206,7 @@
       android:layout_weight="1"
       android:ellipsize="end"
       android:maxLines="1"
-      android:text="Actualizado 14 dic"
+      android:text="Actualizado"
       android:textColor="@color/date_text"
       android:textSize="10sp"
       android:textStyle="bold" />
