@@ -12,7 +12,7 @@ import java.util.List;
 /** Almacén local: observaciones diarias de El Toque y BCC + estado de sincronización. */
 final class Db extends SQLiteOpenHelper {
   private static final String NAME = "cambiohoy.db";
-  private static final int VERSION = 1;
+  private static final int VERSION = 2;
   private static Db instance;
 
   static synchronized Db get(Context ctx) {
@@ -37,7 +37,14 @@ final class Db extends SQLiteOpenHelper {
 
   @Override
   public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-    // v1: sin migraciones todavía
+    if (oldVersion < 2) {
+      // v0.8 y anteriores podían guardar la fila "de hoy" del gráfico como si fuera el valor
+      // publicado de El Toque. Se borra cualquier fila de hoy/futura procedente del gráfico
+      // y se limpia el estado para forzar una sincronización inmediata.
+      String today = TimeUtil.todayStr();
+      db.execSQL("DELETE FROM et WHERE src='chart' AND d >= ?", new Object[]{today});
+      db.execSQL("DELETE FROM meta WHERE k IN ('last_status','last_success','last_error','et_last_date','et_last_success','et_error','et_warning')");
+    }
   }
 
   static final class Et {
@@ -132,45 +139,23 @@ final class Db extends SQLiteOpenHelper {
     getWritableDatabase().insertWithOnConflict("et", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
   }
 
-  /** Rellena una fecha pasada con la serie diaria del gráfico, sin pisar un valor publicado. */
-  void upsertEtChart(String d, String cur, double v, Integer n) {
-    String src = null;
-    Integer oldN = null;
-    try (Cursor c = getReadableDatabase().rawQuery("SELECT src, n FROM et WHERE d=? AND cur=?", new String[]{d, cur})) {
-      if (c.moveToFirst()) {
-        src = c.isNull(0) ? null : c.getString(0);
-        oldN = c.isNull(1) ? null : c.getInt(1);
-      }
+  /** Inserta una fecha pasada con la serie del gráfico solo si esa fecha aún no existe (no revisa valores ya guardados). */
+  void insertEtChartIfAbsent(String d, String cur, double v, Integer n) {
+    try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM et WHERE d=? AND cur=? LIMIT 1", new String[]{d, cur})) {
+      if (c.moveToFirst()) return;
     }
-    SQLiteDatabase w = getWritableDatabase();
-    if (src == null) {
-      ContentValues cv = new ContentValues();
-      cv.put("d", d);
-      cv.put("cur", cur);
-      cv.put("v", v);
-      if (n != null) cv.put("n", n); else cv.putNull("n");
-      cv.put("src", "chart");
-      w.insertWithOnConflict("et", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
-    } else if ("chart".equals(src)) {
-      ContentValues cv = new ContentValues();
-      cv.put("v", v);
-      if (n != null) cv.put("n", n);
-      w.update("et", cv, "d=? AND cur=?", new String[]{d, cur});
-    } else {
-      // Fila publicada (page): conserva su valor; solo completa el conteo si faltaba.
-      if (n != null && oldN == null) {
-        ContentValues cv = new ContentValues();
-        cv.put("n", n);
-        w.update("et", cv, "d=? AND cur=?", new String[]{d, cur});
-      }
-    }
+    ContentValues cv = new ContentValues();
+    cv.put("d", d);
+    cv.put("cur", cur);
+    cv.put("v", v);
+    if (n != null) cv.put("n", n); else cv.putNull("n");
+    cv.put("src", "chart");
+    getWritableDatabase().insertWithOnConflict("et", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
   }
 
-  void setEtCount(String d, String cur, Integer n) {
-    if (n == null) return;
-    ContentValues cv = new ContentValues();
-    cv.put("n", n);
-    getWritableDatabase().update("et", cv, "d=? AND cur=?", new String[]{d, cur});
+  /** Limpia filas de El Toque procedentes del gráfico con fecha de hoy o futura (nunca deben existir). */
+  void deleteChartFrom(String d) {
+    getWritableDatabase().delete("et", "src='chart' AND d >= ?", new String[]{d});
   }
 
   // ── extremos ───────────────────────────────────────────────────────────────

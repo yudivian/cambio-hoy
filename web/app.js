@@ -29,6 +29,8 @@
       lang_label: 'Idioma', lang_es: 'Español', lang_en: 'English',
       updating_short: 'Actualizando tasas…',
       banner_partial_err: 'No se pudo actualizar. Mostrando los últimos datos guardados.',
+      banner_et_fail: 'No se pudo actualizar El Toque. Mostrando el último dato guardado.',
+      banner_bcc_fail: 'No se pudo actualizar el BCC. Mostrando el último dato guardado.',
       banner_no_today_all: 'Aún no hay datos de hoy. Mostrando los últimos disponibles.',
       banner_no_today_et: 'El Toque aún no ha publicado hoy. Mostrando el último dato disponible.',
       banner_no_today_bcc: 'El BCC aún no ha publicado hoy. Mostrando el último dato disponible.',
@@ -44,7 +46,7 @@
       src_et_name: 'El Toque', src_et_label: 'El Toque · TRMI', src_et_short: 'El Toque',
       src_bcc_name: 'BCC Seg. III', src_bcc_label: 'BCC · Segmento III', src_bcc_short: 'BCC Seg. III', src_bcc_line: 'BCC · Segmento III',
       src_bcc_seg_line: 'BCC Seg. III',
-      tag_reading: 'Lectura de hoy', gap_label: 'Brecha', gap_word: 'brecha', gap_cap: 'Brecha',
+      tag_reading: 'Lectura', gap_label: 'Brecha', gap_word: 'brecha', gap_cap: 'Brecha',
       no_data_currency: 'Aún no hay datos para esta moneda.', et_no_data: 'El Toque aún no tiene datos.', bcc_no_data: 'El BCC aún no tiene datos.',
       sr_et_base: 'El Toque en <b>{v}</b> CUP', sr_bcc_base: 'BCC Seg. III en <b>{v}</b> CUP',
       sr_flat_streak: '(sin cambios, {n} días seguidos)', sr_flat: '(sin cambios)', sr_flat_since: '(sin cambios desde el {date})',
@@ -84,7 +86,7 @@
       about_primary: 'Referencia principal actual: <b>{name}</b>. La otra fuente queda como secundaria; la brecha se calcula igual con ambas.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Tasas de cambio en Cuba</button> — valor del día e histórico diario (gráfico público y «Descargar TRMI»). Datos bajo licencia CC BY 4.0.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Banco Central de Cuba · Tasa de cambio</button> — API pública de tasas históricas.',
-      lic_hist: 'El histórico de El Toque se rellena con la serie diaria del gráfico; si la app se sincronizó ese día, prevalece el valor publicado en la página.',
+      lic_hist: 'El histórico de El Toque usa el valor publicado en la página para los días sincronizados; los días sin valor de página se completan con la serie diaria del gráfico de elTOQUE (mediana diaria), que puede diferir ligeramente del valor publicado ese día. El valor de hoy nunca se toma del gráfico.',
       lic_footer: 'Información referencial; no constituye asesoría financiera. Cambio Hoy {ver}.',
       err_blocked: 'No disponible (bloqueado)', err_timeout: 'Sin conexión (tiempo agotado)', err_offline: 'Sin conexión', err_unavailable: 'No disponible',
       share_header: 'Cambio Hoy · {date}', share_line_gap: 'brecha {gap} CUP ({pct} %)', share_line_var: 'var. {v} CUP',
@@ -109,6 +111,8 @@
       lang_label: 'Language', lang_es: 'Español', lang_en: 'English',
       updating_short: 'Updating rates…',
       banner_partial_err: 'Could not update. Showing the last saved data.',
+      banner_et_fail: 'Could not update El Toque. Showing the last saved data.',
+      banner_bcc_fail: 'Could not update BCC. Showing the last saved data.',
       banner_no_today_all: 'No data for today yet. Showing the latest available.',
       banner_no_today_et: 'El Toque has not published today yet. Showing the latest available data.',
       banner_no_today_bcc: 'BCC has not published today yet. Showing the latest available data.',
@@ -124,7 +128,7 @@
       src_et_name: 'El Toque', src_et_label: 'El Toque · TRMI', src_et_short: 'El Toque',
       src_bcc_name: 'BCC Seg. III', src_bcc_label: 'BCC · Segment III', src_bcc_short: 'BCC Seg. III', src_bcc_line: 'BCC · Segment III',
       src_bcc_seg_line: 'BCC Seg. III',
-      tag_reading: 'Today’s read', gap_label: 'Gap', gap_word: 'gap', gap_cap: 'Gap',
+      tag_reading: 'Reading', gap_label: 'Gap', gap_word: 'gap', gap_cap: 'Gap',
       no_data_currency: 'No data yet for this currency.', et_no_data: 'El Toque has no data yet.', bcc_no_data: 'BCC has no data yet.',
       sr_et_base: 'El Toque at <b>{v}</b> CUP', sr_bcc_base: 'BCC Seg. III at <b>{v}</b> CUP',
       sr_flat_streak: '(unchanged, {n} days in a row)', sr_flat: '(unchanged)', sr_flat_since: '(unchanged since {date})',
@@ -164,7 +168,7 @@
       about_primary: 'Current main reference: <b>{name}</b>. The other source is secondary; the gap is still calculated from both.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Cuban exchange rates</button> — daily value and daily history (public chart and “Download TRMI”). Data under CC BY 4.0 license.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Central Bank of Cuba · Exchange rates</button> — public historical rates API.',
-      lic_hist: 'El Toque history is filled from the chart’s daily series; if the app synced that day, the value published on the page takes precedence.',
+      lic_hist: 'El Toque history uses the value published on the page for synced days; days without a page value are filled from elTOQUE’s chart daily series (daily median), which may differ slightly from the value published that day. Today’s value is never taken from the chart.',
       lic_footer: 'Reference information only; not financial advice. Cambio Hoy {ver}.',
       err_blocked: 'Unavailable (blocked)', err_timeout: 'No connection (timed out)', err_offline: 'No connection', err_unavailable: 'Unavailable',
       share_header: 'Cambio Hoy · {date}', share_line_gap: 'gap {gap} CUP ({pct}%)', share_line_var: 'chg {v} CUP',
@@ -574,7 +578,12 @@
       const s = state.data.sync || {};
       const today = state.data.todayHavana;
       if (s.status === 'partial' || s.status === 'error') {
-        b = { type: s.status === 'error' ? 'err' : 'warn', text: t('banner_partial_err'), retry: true };
+        const etBad = !!s.etError;
+        const bccBad = !!s.bccError;
+        let text = t('banner_partial_err');
+        if (etBad && !bccBad) text = t('banner_et_fail');
+        else if (bccBad && !etBad) text = t('banner_bcc_fail');
+        b = { type: s.status === 'error' ? 'err' : 'warn', text: text, retry: true };
       } else if (s.status === 'ok' && (s.etLastDate !== today || s.bccLastDate !== today)) {
         let text;
         if (s.etLastDate !== today && s.bccLastDate !== today) text = t('banner_no_today_all');

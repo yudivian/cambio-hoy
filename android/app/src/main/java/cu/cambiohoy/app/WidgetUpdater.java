@@ -179,7 +179,8 @@ final class WidgetUpdater {
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
     String lang = Prefs.lang(ctx);
     boolean en = "en".equals(lang);
-    String latest = maxDate(usd.etDate, usd.bccDate, eur.etDate, eur.bccDate);
+    // La fecha del pie corresponde a la FUENTE PRINCIPAL (el valor grande del widget), no a la más reciente de cualquier fuente.
+    String latest = primaryBcc ? maxDate(usd.bccDate, eur.bccDate) : maxDate(usd.etDate, eur.etDate);
     Footer ft = footerParts(latest, attempt, ok, lang);
     String primLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
 
@@ -221,7 +222,7 @@ final class WidgetUpdater {
     long attempt = parseLong(db.getMeta("last_attempt"), 0L);
     String lang = Prefs.lang(ctx);
     boolean en = "en".equals(lang);
-    String latest = maxDate(c.etDate, c.bccDate);
+    String latest = primaryBcc ? c.bccDate : c.etDate;
     Footer ft = footerParts(latest, attempt, ok, lang);
     String srcLabel = primaryBcc ? "BCC Seg. III" : "El Toque";
     Double val = primaryBcc ? c.bccVal : c.etVal;

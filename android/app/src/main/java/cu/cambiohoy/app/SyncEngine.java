@@ -67,6 +67,8 @@ final class SyncEngine {
       LocalDate today = TimeUtil.today();
       String todayStr = today.toString();
       db.setMeta("last_attempt", String.valueOf(now));
+      // El gráfico nunca es fuente del valor de hoy: se limpia cualquier fila de hoy/futura que haya quedado de versiones anteriores.
+      db.deleteChartFrom(todayStr);
 
       List<String> bccErrors = new ArrayList<>();
       List<String> pageErrors = new ArrayList<>();
@@ -137,7 +139,6 @@ final class SyncEngine {
         days = 14;
       }
 
-      boolean[] chartTodayFilled = new boolean[CURS.length];
       for (int i = 0; i < CURS.length; i++) {
         String cur = CURS[i];
         String code = CHART_CODES[i];
@@ -150,64 +151,45 @@ final class SyncEngine {
           w.beginTransaction();
           try {
             for (Sources.EtPoint pt : pts) {
-              if (pt.d.compareTo(todayStr) > 0) continue; // fila "de mañana" del gráfico: nunca se guarda
-              if (pageDate != null && pt.d.equals(pageDate)) {
-                // El valor del día es el de la página; el gráfico solo aporta el conteo de anuncios.
-                if (pt.n != null) db.setEtCount(pt.d, cur, pt.n);
-                continue;
-              }
-              if (pt.d.equals(todayStr)) {
-                // La página no trae el valor de hoy (falló o va un día atrás): se usa la mediana diaria del gráfico.
-                db.upsertEtChart(pt.d, cur, pt.v, pt.n);
-                chartTodayFilled[i] = true;
-                stored++;
-                continue;
-              }
-              db.upsertEtChart(pt.d, cur, pt.v, pt.n);
+              // El gráfico solo rellena días PASADOS. Nunca hoy ni fechas futuras:
+              // sus filas recientes son buckets en curso/revisables y no son el TRMI publicado.
+              if (pt.d.compareTo(todayStr) >= 0) continue;
+              if (pageDate != null && pt.d.equals(pageDate)) continue; // la página manda sobre ese día
+              db.insertEtChartIfAbsent(pt.d, cur, pt.v, pt.n);
               stored++;
             }
             w.setTransactionSuccessful();
           } finally {
             w.endTransaction();
           }
-          if (stored == 0 && pageDate == null) throw new java.io.IOException("sin fechas válidas");
-          Log.i(TAG, "El Toque histórico " + cur + ": days=" + days + " stored=" + stored);
+          if (stored == 0) throw new java.io.IOException("sin fechas pasadas válidas");
+          Log.i(TAG, "El Toque histórico " + cur + ": days=" + days + " fechas=" + stored);
         } catch (Exception e) {
           Log.w(TAG, "El Toque histórico " + cur + " error: " + msg(e));
           histErrors.add("El Toque (" + cur + " histórico): " + msg(e));
         }
       }
       boolean histOk = histErrors.isEmpty();
-      boolean chartFilledToday = chartTodayFilled[0] && chartTodayFilled[1];
-      // El Toque se considera completo si el histórico bajó y hay valor de hoy:
-      // por la página (preferido) o, si la página falla, por la mediana diaria del gráfico.
-      boolean etCoreOk = histOk && (pageOk || chartFilledToday);
 
       // ── 4) Estado de la sincronización ──
+      // El Toque solo está completo si la PÁGINA publicó su valor (pageOk) Y bajó el histórico (histOk).
+      // Si la página falla, NO hay valor de hoy de El Toque: no se sustituye por el gráfico.
       boolean anyOk = bccOk || pageOk || histOk;
       String status;
-      if (bccOk && etCoreOk) status = "ok";
+      if (bccOk && pageOk && histOk) status = "ok";
       else if (anyOk) status = "partial";
       else status = "error";
 
       String bccError = join(bccErrors);
+      String etError = join(concat(pageErrors, histErrors));
       String etWarning = "";
-      String etError;
-      List<String> etErrorsEffective = new ArrayList<>(histErrors);
-      if (!pageOk) {
-        if (etCoreOk) {
-          etWarning = "La página de El Toque no respondió; se usó la serie diaria del gráfico.";
-        } else {
-          etErrorsEffective = concat(pageErrors, histErrors);
-        }
-      }
-      etError = join(etErrorsEffective);
       List<String> allErrors = new ArrayList<>(bccErrors);
-      allErrors.addAll(etErrorsEffective);
+      allErrors.addAll(pageErrors);
+      allErrors.addAll(histErrors);
       String allError = join(allErrors);
 
       if (bccOk) db.setMeta("bcc_last_success", String.valueOf(now));
-      if (etCoreOk) db.setMeta("et_last_success", String.valueOf(now));
+      if (pageOk && histOk) db.setMeta("et_last_success", String.valueOf(now));
       db.setMeta("bcc_error", bccError);
       db.setMeta("et_error", etError);
       db.setMeta("et_warning", etWarning);

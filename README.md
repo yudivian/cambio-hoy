@@ -10,19 +10,20 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-0.8.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.8/CambioHoy-0.8.apk)** (release [v0.7](https://github.com/yudivian/cambio-hoy/releases/tag/v0.8)) o en [`dist/CambioHoy-0.8.apk`](dist/CambioHoy-0.8.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-0.9.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.9/CambioHoy-0.9.apk)** (release [v0.7](https://github.com/yudivian/cambio-hoy/releases/tag/v0.9)) o en [`dist/CambioHoy-0.9.apk`](dist/CambioHoy-0.9.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
 ## Funciones del MVP
 
+- **Estado de actualización veraz**: `ok` solo si El Toque publicó su página del día, bajó su histórico y el BCC respondió; si falla El Toque, la app muestra «No se pudo actualizar El Toque» y la fecha real del último dato publicado.
 - **Hoy**: selector de referencia principal y tarjetas USD y EUR con la fuente principal en grande, la secundaria, brecha (CUP y %), variación diaria y «Lectura de hoy» plegable (desplegable) generada por reglas.
 - **Gráfico**: USD/EUR, modos Niveles / Brecha / Brecha % y periodos 1M / 3M / 6M / 1A, con tooltip y estadísticas de 7 y 30 días de la fuente principal.
 - **Conversor**: CUP ↔ USD/EUR con El Toque y BCC lado a lado y diferencia entre fuentes; la cifra está dentro de un campo editable con lápiz y ayuda visual, y el botón de invertir usa flechas verde (sube) y roja (baja).
 - **Fuentes / Ajustes**: tema **Sistema / Claro / Oscuro**, idioma **Español / English**, referencia principal, estado de sincronización por fuente y secciones plegables con la explicación de segmentos del BCC, licencia CC BY 4.0 de elTOQUE y enlaces. El tema y el idioma se guardan en preferencias; la interfaz y los widgets se traducen (los nombres del selector de widgets siguen el idioma del sistema).
 - **Compartir**: resumen del día como texto para WhatsApp/Telegram.
 - **Colores de variación**: sube = verde, baja = rojo, sin cambios = gris, en tarjetas, gráfico, conversor y widgets.
-- **Widgets**: verticales 2×2 reales (110dp mínimos) con fondo semitransparente y solo información del cambio: «Dólar y euro» y los individuales «Dólar» y «Euro». Muestran la fuente principal elegida en grande con su variación diaria, la otra fuente, la brecha con % y al pie fecha del dato + hora de actualización. Incluyen descripción y vista previa en el selector de widgets; todo el widget abre la app.
+- **Widgets**: verticales 2×2 reales (110dp mínimos) con fondo semitransparente y solo información del cambio: «Dólar y euro» y los individuales «Dólar» y «Euro». Muestran la fuente principal elegida en grande con su variación diaria, la otra fuente, la brecha con % y al pie la fecha del dato de la fuente principal («Datos del 15 dic») + hora de actualización. Incluyen descripción y vista previa en el selector de widgets; todo el widget abre la app.
 
 ## Sincronización
 
@@ -34,7 +35,10 @@ Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivo
 - **El Toque**:
   - valor del día: JSON-LD `Dataset` de la página principal (con `User-Agent` de navegador móvil; Cloudflare devuelve 403 a User-Agents no-navegador);
   - histórico: `api.cubanomic.com/api/v2/x-rates-all-days-stats-by-currency?trmi=true&x_cur=CUP&cur=USD|ECU&days=N` (ECU = EUR). Con `N = máx(14, días desde el último dato + 10)`, o 400 en la primera sincronización.
-  - se descarta la fila «de mañana» del gráfico (`fecha > hoy` en La Habana). Si la página de El Toque no responde, se usa la mediana diaria del gráfico para la fecha de hoy (`fecha == hoy`) como respaldo y la sincronización queda completa con un aviso discreto en Fuentes.
+  - **el gráfico nunca se usa para el día de hoy ni para fechas futuras** (`fecha >= hoy` en La Habana se descarta): sus filas recientes son medianas en curso/revisables y no son el TRMI publicado. El valor de hoy de El Toque solo se acepta desde la página (JSON-LD).
+  - el gráfico solo rellena días **pasados** que falten, y solo si esa fecha no existe aún en la base de datos: los valores guardados no se reescriben con revisiones posteriores del gráfico. Los días que sí se capturaron de la página nunca se pisan.
+  - si la página de El Toque falla, El Toque queda como no actualizado hoy (`partial`/`error`), se conserva el último dato publicado y se reintenta; no se marca «Al día» ni se inventa el valor de hoy.
+  - la migración v2 borra cualquier fila de hoy/futura procedente del gráfico que hubieran guardado versiones anteriores.
 - La brecha solo se calcula en fechas con ambos datos; no se imputan días sin publicación.
 
 ## Estructura
@@ -54,7 +58,7 @@ android/                   proyecto Gradle (Java puro, sin AndroidX)
     WidgetUpdater.java     widgets verticales 2×2 + providers (CambioWidget, CambioWidgetUsd/Eur)
     Prefs.java             preferencia de referencia principal (et/bcc)
 tools/build_apk.sh         copia web/ a assets y compila el APK debug
-dist/CambioHoy-0.8.apk     APK generado
+dist/CambioHoy-0.9.apk     APK generado
 test/                      fixtures reales del 14 dic 2026 + mock server + generador de fixture
 ```
 
@@ -64,13 +68,13 @@ Requiere JDK 21 con `javac` (se usa `~/.jdks/temurin-21`), Android SDK en `~/And
 
 ```bash
 bash tools/build_apk.sh
-# → dist/CambioHoy-0.8.apk
+# → dist/CambioHoy-0.9.apk
 ```
 
 Instalar en el móvil (con depuración USB):
 
 ```bash
-adb install -r dist/CambioHoy-0.8.apk
+adb install -r dist/CambioHoy-0.9.apk
 ```
 
 La firma es la debug de `~/.android/debug.keystore`; para reinstalar encima tiene que ser la misma firma.
