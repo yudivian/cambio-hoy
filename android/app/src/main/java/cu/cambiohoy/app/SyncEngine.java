@@ -4,14 +4,15 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sincronización diaria: BCC (histórico completo) + El Toque (página del día + serie del gráfico).
- * Cada corrida es idempotente y recupera los días que falten desde la última vez.
+ * Sincronización con fuentes reales, sin sustituciones ni valores derivados:
+ * - BCC: API pública histórica (se guarda todo lo que publica, incluidos los tres segmentos).
+ * - El Toque: únicamente el TRMI publicado en su página oficial (JSON-LD del día).
+ *   No se usa la API del gráfico ni ninguna estimación: los días sin página capturada quedan vacíos.
  */
 final class SyncEngine {
   private SyncEngine() {}
@@ -21,10 +22,7 @@ final class SyncEngine {
 
   static final String PAGE_URL = "https://eltoque.com/tasas-de-cambio-cuba";
   static final String BCC_URL = "https://api.bc.gob.cu/v1/tasas-de-cambio/historico";
-  static final String CHART_URL = "https://api.cubanomic.com/api/v2/x-rates-all-days-stats-by-currency";
   static final String[] CURS = {"USD", "EUR"};
-  static final String[] CHART_CODES = {"USD", "ECU"}; // ECU es el código interno de EUR en el gráfico
-  static final int CHART_MAX_DAYS = 400;
 
   static final class Result {
     boolean ok;
@@ -59,28 +57,35 @@ final class SyncEngine {
     return sb.toString();
   }
 
+  private static List<String> concat(List<String> a, List<String> b) {
+    List<String> out = new ArrayList<>(a);
+    out.addAll(b);
+    return out;
+  }
+
   static Result sync(Context ctx) {
     synchronized (LOCK) {
       Db db = Db.get(ctx);
       SQLiteDatabase w = db.getWritableDatabase();
       long now = System.currentTimeMillis();
-      LocalDate today = TimeUtil.today();
-      String todayStr = today.toString();
+      String todayStr = TimeUtil.todayStr();
       db.setMeta("last_attempt", String.valueOf(now));
-      // El gráfico nunca es fuente del valor de hoy: se limpia cualquier fila de hoy/futura que haya quedado de versiones anteriores.
-      db.deleteChartFrom(todayStr);
+
+      // Regla de integridad: El Toque solo admite valores reales publicados por la fuente:
+      // 'page' (capturado de la página oficial) o 'archive' (serie real publicada importada).
+      // Cualquier fila de versiones anteriores con otro origen (gráfico) se elimina.
+      w.delete("et", "src IS NULL OR (src != 'page' AND src != 'archive')", null);
 
       List<String> bccErrors = new ArrayList<>();
       List<String> pageErrors = new ArrayList<>();
-      List<String> histErrors = new ArrayList<>();
 
-      // ── 1) BCC: histórico completo por moneda (la API devuelve toda la serie) ──
+      // ── 1) BCC: histórico completo por moneda (fuente real, API pública) ──
       for (String cur : CURS) {
         try {
           String url = BCC_URL + "?fechaInicio=2025-01-01&fechaFin=" + todayStr + "&codigoMoneda=" + cur;
           String body = Http.get(url, Http.UA_APP, "application/json", null, 8000, 15000);
           List<Db.Bcc> rows = Sources.parseBcc(body, cur);
-          if (rows.isEmpty()) throw new java.io.IOException("respuesta sin tasas");
+          if (rows.isEmpty()) throw new IOException("respuesta sin tasas");
           int stored = 0;
           w.beginTransaction();
           try {
@@ -93,7 +98,7 @@ final class SyncEngine {
           } finally {
             w.endTransaction();
           }
-          if (stored == 0) throw new java.io.IOException("sin fechas válidas");
+          if (stored == 0) throw new IOException("sin fechas válidas");
           Log.i(TAG, "BCC " + cur + ": " + stored + " filas");
         } catch (Exception e) {
           Log.w(TAG, "BCC " + cur + " error: " + msg(e));
@@ -102,97 +107,40 @@ final class SyncEngine {
       }
       boolean bccOk = bccErrors.isEmpty();
 
-      // Máximo de El Toque ANTES de insertar el valor de hoy (para calcular la ventana del gráfico).
-      boolean hadEt = db.countEt() > 0;
-      String latestBefore = hadEt ? db.maxEtDate() : null;
-
-      // ── 2) El Toque: valor publicado del día (JSON-LD de la página principal) ──
-      String pageDate = null;
+      // ── 2) El Toque: solo el valor publicado en la página oficial (JSON-LD) ──
       boolean pageOk = false;
       try {
         String html = Http.get(PAGE_URL, Http.UA_BROWSER,
             "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "es-CU,es;q=0.9,en;q=0.5", 8000, 15000);
         Sources.Page p = Sources.parseElToquePage(html);
-        if (p.usd <= 0 || p.eur <= 0) throw new java.io.IOException("valores inválidos");
-        pageDate = p.date;
+        if (p.usd <= 0 || p.eur <= 0) throw new IOException("valores inválidos");
+        if (p.date.compareTo(todayStr) > 0) throw new IOException("fecha futura en la página");
         db.upsertEtPage(p.date, "USD", p.usd);
         db.upsertEtPage(p.date, "EUR", p.eur);
         pageOk = true;
-        Log.i(TAG, "El Toque página: " + p.date + " USD=" + p.usd + " EUR=" + p.eur);
+        Log.i(TAG, "El Toque página: " + p.date + " USD=" + p.usd + " EUR=" + p.eur + " dateModified=" + p.dateModified);
       } catch (Exception e) {
         Log.w(TAG, "El Toque página error: " + msg(e));
         pageErrors.add("El Toque (página): " + msg(e));
       }
 
-      // ── 3) El Toque: serie diaria del gráfico para rellenar días pasados ──
-      int days = CHART_MAX_DAYS;
-      if (hadEt && latestBefore != null && latestBefore.length() >= 10) {
-        try {
-          long gap = ChronoUnit.DAYS.between(LocalDate.parse(latestBefore), today);
-          if (gap < 0) gap = 0;
-          days = (int) Math.min(CHART_MAX_DAYS, Math.max(14, gap + 10));
-        } catch (Exception ignored) {
-          days = CHART_MAX_DAYS;
-        }
-      } else if (hadEt) {
-        days = 14;
-      }
-
-      for (int i = 0; i < CURS.length; i++) {
-        String cur = CURS[i];
-        String code = CHART_CODES[i];
-        try {
-          String url = CHART_URL + "?trmi=true&x_cur=CUP&cur=" + code + "&days=" + days;
-          String body = Http.get(url, Http.UA_APP, "application/json", null, 8000, 15000);
-          List<Sources.EtPoint> pts = Sources.parseEtHistory(body);
-          if (pts.isEmpty()) throw new java.io.IOException("serie vacía");
-          int stored = 0;
-          w.beginTransaction();
-          try {
-            for (Sources.EtPoint pt : pts) {
-              // El gráfico solo rellena días PASADOS. Nunca hoy ni fechas futuras:
-              // sus filas recientes son buckets en curso/revisables y no son el TRMI publicado.
-              if (pt.d.compareTo(todayStr) >= 0) continue;
-              if (pageDate != null && pt.d.equals(pageDate)) continue; // la página manda sobre ese día
-              db.insertEtChartIfAbsent(pt.d, cur, pt.v, pt.n);
-              stored++;
-            }
-            w.setTransactionSuccessful();
-          } finally {
-            w.endTransaction();
-          }
-          if (stored == 0) throw new java.io.IOException("sin fechas pasadas válidas");
-          Log.i(TAG, "El Toque histórico " + cur + ": days=" + days + " fechas=" + stored);
-        } catch (Exception e) {
-          Log.w(TAG, "El Toque histórico " + cur + " error: " + msg(e));
-          histErrors.add("El Toque (" + cur + " histórico): " + msg(e));
-        }
-      }
-      boolean histOk = histErrors.isEmpty();
-
-      // ── 4) Estado de la sincronización ──
-      // El Toque solo está completo si la PÁGINA publicó su valor (pageOk) Y bajó el histórico (histOk).
-      // Si la página falla, NO hay valor de hoy de El Toque: no se sustituye por el gráfico.
-      boolean anyOk = bccOk || pageOk || histOk;
+      // ── 3) Estado: "ok" solo si ambas fuentes reales respondieron ──
+      boolean anyOk = bccOk || pageOk;
       String status;
-      if (bccOk && pageOk && histOk) status = "ok";
+      if (bccOk && pageOk) status = "ok";
       else if (anyOk) status = "partial";
       else status = "error";
 
       String bccError = join(bccErrors);
-      String etError = join(concat(pageErrors, histErrors));
-      String etWarning = "";
-      List<String> allErrors = new ArrayList<>(bccErrors);
-      allErrors.addAll(pageErrors);
-      allErrors.addAll(histErrors);
-      String allError = join(allErrors);
+      String etError = join(pageErrors);
+      String allError = join(concat(bccErrors, pageErrors));
 
       if (bccOk) db.setMeta("bcc_last_success", String.valueOf(now));
-      if (pageOk && histOk) db.setMeta("et_last_success", String.valueOf(now));
+      if (pageOk) db.setMeta("et_last_success", String.valueOf(now));
       db.setMeta("bcc_error", bccError);
       db.setMeta("et_error", etError);
-      db.setMeta("et_warning", etWarning);
+      db.setMeta("et_warning", "");
       db.setMeta("last_error", allError);
 
       String maxEt = db.maxEtDate();
@@ -202,7 +150,7 @@ final class SyncEngine {
 
       if ("ok".equals(status)) db.setMeta("last_success", String.valueOf(now));
       db.setMeta("last_status", status);
-      Log.i(TAG, "sync status=" + status + " et=" + maxEt + " bcc=" + maxBcc + (allError.isEmpty() ? "" : " error=" + allError) + (etWarning.isEmpty() ? "" : " warning=" + etWarning));
+      Log.i(TAG, "sync status=" + status + " et=" + maxEt + " bcc=" + maxBcc + (allError.isEmpty() ? "" : " error=" + allError));
 
       Result r = new Result();
       r.ok = "ok".equals(status);
@@ -213,19 +161,6 @@ final class SyncEngine {
       } catch (Throwable ignored) {}
       return r;
     }
-  }
-
-  private static List<String> concat(List<String> a, List<String> b) {
-    List<String> out = new ArrayList<>(a);
-    out.addAll(b);
-    return out;
-  }
-
-  private static String first(List<String> list) {
-    for (String s : list) {
-      if (s != null && !s.isEmpty()) return s;
-    }
-    return "error de red";
   }
 
   /** ¿Conviene sincronizar al abrir la app? */
@@ -242,7 +177,7 @@ final class SyncEngine {
     String et = db.maxEtDate();
     String bcc = db.maxBccDate();
     if (today.equals(et) && today.equals(bcc)) return false;
-    // Aún falta el dato de hoy en alguna fuente: reintentar si pasó un rato desde el último intento.
+    // Falta el dato de hoy en alguna fuente: reintentar si pasó un rato desde el último intento.
     return System.currentTimeMillis() - t > 3L * 3600_000L;
   }
 }

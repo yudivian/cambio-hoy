@@ -12,7 +12,7 @@ import java.util.List;
 /** Almacén local: observaciones diarias de El Toque y BCC + estado de sincronización. */
 final class Db extends SQLiteOpenHelper {
   private static final String NAME = "cambiohoy.db";
-  private static final int VERSION = 2;
+  private static final int VERSION = 3;
   private static Db instance;
 
   static synchronized Db get(Context ctx) {
@@ -44,6 +44,12 @@ final class Db extends SQLiteOpenHelper {
       String today = TimeUtil.todayStr();
       db.execSQL("DELETE FROM et WHERE src='chart' AND d >= ?", new Object[]{today});
       db.execSQL("DELETE FROM meta WHERE k IN ('last_status','last_success','last_error','et_last_date','et_last_success','et_error','et_warning')");
+    }
+    if (oldVersion < 3) {
+      // v1.0: El Toque solo admite valores reales capturados de su página oficial.
+      // Se eliminan todas las filas procedentes del gráfico (src='chart') y se fuerza sincronizar.
+      db.execSQL("DELETE FROM et WHERE src IS NULL OR (src != 'page' AND src != 'archive')");
+      db.execSQL("DELETE FROM meta WHERE k IN ('last_status','last_success','last_error','et_last_date','et_last_success','et_error','et_warning','retry_count','retry_date')");
     }
   }
 
@@ -137,25 +143,6 @@ final class Db extends SQLiteOpenHelper {
     if (n != null) cv.put("n", n); else cv.putNull("n");
     cv.put("src", "page");
     getWritableDatabase().insertWithOnConflict("et", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
-  }
-
-  /** Inserta una fecha pasada con la serie del gráfico solo si esa fecha aún no existe (no revisa valores ya guardados). */
-  void insertEtChartIfAbsent(String d, String cur, double v, Integer n) {
-    try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM et WHERE d=? AND cur=? LIMIT 1", new String[]{d, cur})) {
-      if (c.moveToFirst()) return;
-    }
-    ContentValues cv = new ContentValues();
-    cv.put("d", d);
-    cv.put("cur", cur);
-    cv.put("v", v);
-    if (n != null) cv.put("n", n); else cv.putNull("n");
-    cv.put("src", "chart");
-    getWritableDatabase().insertWithOnConflict("et", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
-  }
-
-  /** Limpia filas de El Toque procedentes del gráfico con fecha de hoy o futura (nunca deben existir). */
-  void deleteChartFrom(String d) {
-    getWritableDatabase().delete("et", "src='chart' AND d >= ?", new String[]{d});
   }
 
   // ── extremos ───────────────────────────────────────────────────────────────

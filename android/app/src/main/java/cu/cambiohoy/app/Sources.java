@@ -127,34 +127,4 @@ final class Sources {
     }
     return out;
   }
-
-  /** Serie diaria del gráfico de El Toque (TRMI): {statistics:[{fecha, median, count_values}]}. */
-  static List<EtPoint> parseEtHistory(String json) throws Exception {
-    JSONObject root = new JSONObject(json);
-    JSONArray st = root.optJSONArray("statistics");
-    if (st == null) throw new IOException("Respuesta sin 'statistics'");
-    List<EtPoint> out = new ArrayList<>();
-    for (int i = 0; i < st.length(); i++) {
-      JSONObject o = st.optJSONObject(i);
-      if (o == null) continue;
-      String fecha = o.optString("fecha", "");
-      if (!ISO_DATE.matcher(fecha).matches()) continue;
-      if (o.isNull("median")) continue;
-      double v = o.optDouble("median", Double.NaN);
-      if (Double.isNaN(v) || v <= 0) continue;
-      EtPoint p = new EtPoint();
-      p.d = fecha;
-      p.v = v;
-      p.n = null;
-      if (!o.isNull("count_values")) {
-        int n = o.optInt("count_values", -1);
-        if (n >= 0) p.n = n;
-      }
-      out.add(p);
-    }
-    Collections.sort(out, new Comparator<EtPoint>() {
-      @Override public int compare(EtPoint a, EtPoint b) { return a.d.compareTo(b.d); }
-    });
-    return out;
-  }
 }

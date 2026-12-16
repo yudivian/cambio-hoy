@@ -2,7 +2,7 @@
 
 App Android sencilla para consultar el cambio de **USD** y **EUR** frente al **CUP** con dos fuentes:
 
-- **El Toque (TRMI)**: mediana del mercado informal publicada en `eltoque.com/tasas-de-cambio-cuba` (valor del día) y serie diaria del gráfico público de elTOQUE (histórico).
+- **El Toque (TRMI)**: mediana del mercado informal publicada en `eltoque.com/tasas-de-cambio-cuba`. La app guarda únicamente el valor publicado en esa página oficial el día que se captura; no usa el gráfico ni otras series derivadas.
 - **Banco Central de Cuba**: API pública de tasas históricas; se guardan los tres segmentos y se usa el **Segmento III** (`tasaEspecial`, «Población y FGNE») como la tasa comparable del BCC.
 - **Referencia principal elegible**: al abrir por primera vez la app pide escoger entre **El Toque (TRMI)** y **BCC Segmento III**. La elección se guarda en preferencias y cambia el valor grande, la lectura, el orden del conversor, las estadísticas del gráfico, el resumen para compartir y los widgets. La otra fuente queda como secundaria y ambas se usan para la brecha.
 
@@ -10,7 +10,7 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-0.9.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.9/CambioHoy-0.9.apk)** (release [v0.9](https://github.com/yudivian/cambio-hoy/releases/tag/v0.9)) o en [`dist/CambioHoy-0.9.apk`](dist/CambioHoy-0.9.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-1.0.apk](https://github.com/yudivian/cambio-hoy/releases/download/v1.0/CambioHoy-1.0.apk)** (release [v1.0](https://github.com/yudivian/cambio-hoy/releases/tag/v1.0)) o en [`dist/CambioHoy-1.0.apk`](dist/CambioHoy-1.0.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
@@ -32,13 +32,12 @@ Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivo
 - Abrir la app o pulsar ↻ son solo disparadores extra: no son necesarios para la actualización automática.
 - En Xiaomi/HyperOS conviene dejar Cambio Hoy con batería **sin restricciones** y autoarranque permitido: MIUI puede retrasar jobs en segundo plano si la app está restringida.
 - **BCC**: se descarga el histórico completo de USD y EUR (~25 KB por moneda) y se hace upsert por `(fecha, moneda)`.
-- **El Toque**:
-  - valor del día: JSON-LD `Dataset` de la página principal (con `User-Agent` de navegador móvil; Cloudflare devuelve 403 a User-Agents no-navegador);
-  - histórico: `api.cubanomic.com/api/v2/x-rates-all-days-stats-by-currency?trmi=true&x_cur=CUP&cur=USD|ECU&days=N` (ECU = EUR). Con `N = máx(14, días desde el último dato + 10)`, o 400 en la primera sincronización.
-  - **el gráfico nunca se usa para el día de hoy ni para fechas futuras** (`fecha >= hoy` en La Habana se descarta): sus filas recientes son medianas en curso/revisables y no son el TRMI publicado. El valor de hoy de El Toque solo se acepta desde la página (JSON-LD).
-  - el gráfico solo rellena días **pasados** que falten, y solo si esa fecha no existe aún en la base de datos: los valores guardados no se reescriben con revisiones posteriores del gráfico. Los días que sí se capturaron de la página nunca se pisan.
-  - si la página de El Toque falla, El Toque queda como no actualizado hoy (`partial`/`error`), se conserva el último dato publicado y se reintenta; no se marca «Al día» ni se inventa el valor de hoy.
-  - la migración v2 borra cualquier fila de hoy/futura procedente del gráfico que hubieran guardado versiones anteriores.
+- **El Toque (única fuente: su página oficial)**:
+  - se lee el JSON-LD `Dataset` de `eltoque.com/tasas-de-cambio-cuba` (con `User-Agent` de navegador móvil; Cloudflare devuelve 403 a User-Agents no-navegador) y se guarda el TRMI de USD/CUP y EUR/CUP con la fecha de `dateModified` en hora de La Habana.
+  - **no se usa la API del gráfico (`api.cubanomic.com`) ni ninguna estimación, interpolación o serie sustituta**: el gráfico revisa sus medianas diarias y puede no coincidir con el valor publicado en la página.
+  - el histórico de El Toque se construye **solo** con valores reales publicados por elToque: los capturados de la página oficial cada día (`src=page`) y, para fechas anteriores, la serie real publicada importada del informe (`src=archive`). Los días sin dato real quedan vacíos (huecos): no se rellenan; las líneas del gráfico se cortan en los huecos y las variaciones indican contra qué fecha se comparan.
+  - si la página de El Toque falla, El Toque queda como no actualizado (`partial`/`error`), se conserva el último dato publicado y se reintenta; no se marca «Al día» ni se inventa el valor de hoy.
+  - la migración v3 borra todas las filas de El Toque que no procedan de la página (`src != 'page'`) y fuerza una sincronización.
 - La brecha solo se calcula en fechas con ambos datos; no se imputan días sin publicación.
 
 ## Estructura
@@ -52,13 +51,13 @@ android/                   proyecto Gradle (Java puro, sin AndroidX)
     SyncScheduler.java     JobScheduler (periódico 12 h, inmediato, reintentos sin tope)
     BootReceiver.java      re-arma el job tras reinicio o actualización de la app
     SyncJobService.java    JobService que ejecuta SyncEngine
-    Sources.java           parsers de El Toque (página y gráfico) y BCC
+    Sources.java           parsers de El Toque (página oficial) y BCC
     Db.java                SQLite (et, bcc, meta)
     DataJson.java          JSON para la interfaz
     WidgetUpdater.java     widgets verticales 2×2 + providers (CambioWidget, CambioWidgetUsd/Eur)
     Prefs.java             preferencia de referencia principal (et/bcc)
 tools/build_apk.sh         copia web/ a assets y compila el APK debug
-dist/CambioHoy-0.9.apk     APK generado
+dist/CambioHoy-1.0.apk     APK generado
 test/                      fixtures reales del 14 dic 2026 + mock server + generador de fixture
 ```
 
@@ -68,13 +67,13 @@ Requiere JDK 21 con `javac` (se usa `~/.jdks/temurin-21`), Android SDK en `~/And
 
 ```bash
 bash tools/build_apk.sh
-# → dist/CambioHoy-0.9.apk
+# → dist/CambioHoy-1.0.apk
 ```
 
 Instalar en el móvil (con depuración USB):
 
 ```bash
-adb install -r dist/CambioHoy-0.9.apk
+adb install -r dist/CambioHoy-1.0.apk
 ```
 
 La firma es la debug de `~/.android/debug.keystore`; para reinstalar encima tiene que ser la misma firma.
@@ -90,10 +89,10 @@ El servidor sirve `web/` y `/api/data` con el fixture. En el APK, `/api/data` se
 
 ## Notas y límites conocidos
 
-- El Toque está detrás de Cloudflare: si se bloquea o cambia su HTML, la app usa el respaldo del gráfico para el valor de hoy; el histórico del gráfico es una API interna no documentada (aislada en `Sources.parseEtHistory`).
+- El Toque está detrás de Cloudflare: si se bloquea o cambia su HTML, la app no inventa ni sustituye el valor de hoy; conserva el último dato real publicado, marca la fuente como no actualizada y reintenta. Sin acceso a `eltoque.com` (p. ej. red móvil sin VPN) no habrá valor nuevo de El Toque ese día: quedará un hueco.
 - Los errores visibles son cortos («Sin conexión», «No disponible»); el detalle técnico queda en logcat (tag `CambioHoy`) y no se muestra en la interfaz.
-- El histórico del gráfico y el Excel «Descargar TRMI» coinciden entre sí, pero difieren levemente de la serie incrustada en `reports/moneda/reporte_correlacion_eltoque_bcc.html` en algunas fechas; la app usa la serie del gráfico/Excel y, para el día sincronizado, el valor de la página.
-- En la primera prueba en el móvil hay que verificar el acceso real a `eltoque.com` y `api.cubanomic.com` desde la red del teléfono.
+- El histórico de El Toque en la app son capturas reales de la página oficial (no el gráfico, que revisa valores y difiere de la página en algunas fechas).
+- Los widgets muestran únicamente valores de la misma fecha real (última fecha con dato publicado por ambas fuentes), con la fuente de cada valor, la fecha del dato y la hora del último intento; si falta la fecha de hoy o hubo error, el pie lo marca en ámbar con `⚠`.
 
 ## Licencia
 

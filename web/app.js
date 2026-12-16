@@ -54,7 +54,7 @@
       gap_sentence: 'Brecha de <b>{gap} CUP</b> ({pct} % sobre el BCC)', gap_inline: ', en línea con el promedio de 30 días',
       gap_above: ', {d} CUP por encima del promedio de 30 días ({avg})', gap_below: ', {d} CUP por debajo del promedio de 30 días ({avg})',
       no_common: 'Todavía no hay una fecha común reciente para calcular la brecha.',
-      unchanged: 'sin cambios', no_comp: 'sin comparación', data_of: 'Dato del {date}', no_comp_short: 'Sin comparación',
+      unchanged: 'sin cambios', no_comp: 'sin comparación', data_of: 'Dato del {date}', no_comp_short: 'Sin comparación', vs_date: 'vs {date}',
       avg30_sub: 'prom. 30d: {v} CUP', common_date: 'Fecha común: {date}', median_ads: 'Mediana de {n} anuncios',
       main_ref: 'Referencia principal: {name}', gap_at: 'Brecha al {date}', no_common_short: 'Sin fecha común', no_data_short: 'Sin dato',
       primary_pill: 'Principal', cta_share: 'Compartir resumen del día',
@@ -64,7 +64,7 @@
       var7: 'Var. 7 días · {src}', var30: 'Var. 30 días · {src}', range30: 'Rango 30 días · {src}', chart_no_data: 'Sin datos',
       chart_last_data: 'CUP · {n} últimos datos', gap_current: 'Brecha actual · {date}', gap_current_nodate: 'Brecha actual',
       gap_tile_sub: 'Media 30d: {avg} CUP · mín {min} · máx {max}', gap_tile_nomed: 'Sin media de 30 días',
-      chart_footnote: 'Cada punto es un día publicado. Si una fuente no publicó un día, no se rellena ni se imputa. Desliza sobre el gráfico para ver valores.',
+      chart_footnote: 'Cada punto es un dato real publicado. Si una fuente no publicó o no se capturó un día, queda un hueco: no se rellena ni se interpola y la línea se corta. Desliza sobre el gráfico para ver valores.',
       chart_nodata_plot: 'Sin datos para graficar.', chart_nodata_period: 'Sin datos en este periodo.', chart_dates: '{n} fechas',
       chart_from: 'desde {date}', chart_signed: '+{p} %', chart_signed_neg: '−{p} %', chart_aria: 'Serie histórica de {cur}/CUP, modo {mode}',
       tip_gap_short: 'Brecha', tip_et_short: 'ET',
@@ -86,7 +86,7 @@
       about_primary: 'Referencia principal actual: <b>{name}</b>. La otra fuente queda como secundaria; la brecha se calcula igual con ambas.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Tasas de cambio en Cuba</button> — valor del día e histórico diario (gráfico público y «Descargar TRMI»). Datos bajo licencia CC BY 4.0.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Banco Central de Cuba · Tasa de cambio</button> — API pública de tasas históricas.',
-      lic_hist: 'El histórico de El Toque usa el valor publicado en la página para los días sincronizados; los días sin valor de página se completan con la serie diaria del gráfico de elTOQUE (mediana diaria), que puede diferir ligeramente del valor publicado ese día. El valor de hoy nunca se toma del gráfico.',
+      lic_hist: 'El histórico de El Toque se construye solo con valores reales publicados por elToque: los capturados de su página oficial cada día y, para fechas anteriores, la serie publicada. Los días sin dato real quedan vacíos: no se rellenan, no se interpolan y no se sustituyen por otras series. El BCC se descarga completo de su API pública.',
       lic_footer: 'Información referencial; no constituye asesoría financiera. Cambio Hoy {ver}.',
       err_blocked: 'No disponible (bloqueado)', err_timeout: 'Sin conexión (tiempo agotado)', err_offline: 'Sin conexión', err_unavailable: 'No disponible',
       share_header: 'Cambio Hoy · {date}', share_line_gap: 'brecha {gap} CUP ({pct} %)', share_line_var: 'var. {v} CUP',
@@ -136,7 +136,7 @@
       gap_sentence: 'Gap of <b>{gap} CUP</b> ({pct}% over BCC)', gap_inline: ', in line with the 30-day average',
       gap_above: ', {d} CUP above the 30-day average ({avg})', gap_below: ', {d} CUP below the 30-day average ({avg})',
       no_common: 'There is no recent common date yet to calculate the gap.',
-      unchanged: 'unchanged', no_comp: 'no comparison', data_of: 'Data from {date}', no_comp_short: 'No comparison',
+      unchanged: 'unchanged', no_comp: 'no comparison', data_of: 'Data from {date}', no_comp_short: 'No comparison', vs_date: 'vs {date}',
       avg30_sub: '30d avg: {v} CUP', common_date: 'Common date: {date}', median_ads: 'Median of {n} listings',
       main_ref: 'Main reference: {name}', gap_at: 'Gap as of {date}', no_common_short: 'No common date', no_data_short: 'No data',
       primary_pill: 'Main', cta_share: 'Share today’s summary',
@@ -146,7 +146,7 @@
       var7: '7-day change · {src}', var30: '30-day change · {src}', range30: '30-day range · {src}', chart_no_data: 'No data',
       chart_last_data: 'CUP · last {n} data points', gap_current: 'Current gap · {date}', gap_current_nodate: 'Current gap',
       gap_tile_sub: '30d avg: {avg} CUP · min {min} · max {max}', gap_tile_nomed: 'No 30-day average',
-      chart_footnote: 'Each point is a published day. If a source did not publish a day, it is neither filled nor imputed. Drag over the chart to see values.',
+      chart_footnote: 'Each point is a real published data point. If a source did not publish or was not captured on a day, it stays a gap: it is neither filled nor interpolated, and the line breaks. Drag over the chart to see values.',
       chart_nodata_plot: 'No data to plot.', chart_nodata_period: 'No data in this period.', chart_dates: '{n} dates',
       chart_from: 'from {date}', chart_signed: '+{p} %', chart_signed_neg: '−{p} %', chart_aria: 'Historical series for {cur}/CUP, {mode} mode',
       tip_gap_short: 'Gap', tip_et_short: 'ET',
@@ -168,7 +168,7 @@
       about_primary: 'Current main reference: <b>{name}</b>. The other source is secondary; the gap is still calculated from both.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Cuban exchange rates</button> — daily value and daily history (public chart and “Download TRMI”). Data under CC BY 4.0 license.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Central Bank of Cuba · Exchange rates</button> — public historical rates API.',
-      lic_hist: 'El Toque history uses the value published on the page for synced days; days without a page value are filled from elTOQUE’s chart daily series (daily median), which may differ slightly from the value published that day. Today’s value is never taken from the chart.',
+      lic_hist: 'El Toque history is built only from real values published by elTOQUE: those captured from its official page each day and, for earlier dates, the published series. Days without real data stay empty: they are not filled, interpolated, or replaced by other series. BCC is downloaded in full from its public API.',
       lic_footer: 'Reference information only; not financial advice. Cambio Hoy {ver}.',
       err_blocked: 'Unavailable (blocked)', err_timeout: 'No connection (timed out)', err_offline: 'No connection', err_unavailable: 'Unavailable',
       share_header: 'Cambio Hoy · {date}', share_line_gap: 'gap {gap} CUP ({pct}%)', share_line_var: 'chg {v} CUP',
@@ -354,8 +354,13 @@
   function streakCount(rows, key, eps) {
     if (!rows || !rows.length) return 0;
     const v = rows[rows.length - 1][key];
-    let n = 0;
-    for (let i = rows.length - 1; i >= 0 && Math.abs(rows[i][key] - v) < eps; i--) n++;
+    let n = 1;
+    for (let i = rows.length - 2; i >= 0; i--) {
+      if (Math.abs(rows[i][key] - v) >= eps) break;
+      const dayGap = Math.round((parseISO(rows[i + 1].d).getTime() - parseISO(rows[i].d).getTime()) / DAYS_MS);
+      if (dayGap !== 1) break; // solo días calendario consecutivos; un hueco corta la racha
+      n++;
+    }
     return n;
   }
 
@@ -733,6 +738,12 @@
       ? t('median_ads', { n: a.latestEt.n })
       : t('main_ref', { name: sourceShort(p) });
     const sSub = changeSub(sChange, sDate);
+    const pPrevDate = p === 'et' ? (a.prevEt ? a.prevEt.d : null) : (a.prevBcc ? a.prevBcc.d : null);
+    let dSub = d.sub;
+    if (pDate && pPrevDate) {
+      const dayGap = Math.round((parseISO(pDate).getTime() - parseISO(pPrevDate).getTime()) / DAYS_MS);
+      if (dayGap > 1) dSub += ' · ' + t('vs_date', { date: shortDate(pPrevDate) });
+    }
 
     return '<article class="card cc">' +
       '<div class="cc-head">' +
@@ -747,7 +758,7 @@
         '</div>' +
         '<div class="cc-delta">' +
           '<span class="delta ' + d.cls + '">' + d.text + '</span>' +
-          '<div class="delta-sub">' + esc(d.sub) + '</div>' +
+          '<div class="delta-sub">' + esc(dSub) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="divider"></div>' +
@@ -985,23 +996,46 @@
     let defs = '', paths = '';
     series.forEach(function (s, si) {
       if (!s.pts.length) return;
-      const pts = s.pts.map(function (p) { return X(p.t).toFixed(1) + ',' + Y(p.y).toFixed(1); });
-      const dLine = 'M' + pts.join(' L');
+      // Separar en segmentos: si falta un día calendario entre dos puntos, la línea se corta (no se interpola).
+      const segs = [];
+      let curSeg = [];
+      for (let i = 0; i < s.pts.length; i++) {
+        if (i > 0 && (s.pts[i].t - s.pts[i - 1].t) > 1.5 * DAYS_MS) {
+          if (curSeg.length) segs.push(curSeg);
+          curSeg = [];
+        }
+        curSeg.push(s.pts[i]);
+      }
+      if (curSeg.length) segs.push(curSeg);
+      function xy(p) { return X(p.t).toFixed(1) + ',' + Y(p.y).toFixed(1); }
       if (s.fill) {
         defs += '<linearGradient id="g' + si + '" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0" stop-color="' + s.color + '" stop-opacity=".34"/>' +
           '<stop offset="1" stop-color="' + s.color + '" stop-opacity="0"/></linearGradient>';
         const baseY = (H - PB).toFixed(1);
-        const first = s.pts[0], last = s.pts[s.pts.length - 1];
-        paths += '<path d="' + dLine + ' L' + X(last.t).toFixed(1) + ',' + baseY + ' L' + X(first.t).toFixed(1) + ',' + baseY + ' Z" fill="url(#g' + si + ')"/>';
+        segs.forEach(function (seg) {
+          if (seg.length < 2) return;
+          const dSeg = 'M' + seg.map(xy).join(' L');
+          const first = seg[0], last = seg[seg.length - 1];
+          paths += '<path d="' + dSeg + ' L' + X(last.t).toFixed(1) + ',' + baseY + ' L' + X(first.t).toFixed(1) + ',' + baseY + ' Z" fill="url(#g' + si + ')"/>';
+        });
       }
-      paths += '<path d="' + dLine + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
-      if (s.pts.length === 1) {
-        paths += '<circle cx="' + X(s.pts[0].t).toFixed(1) + '" cy="' + Y(s.pts[0].y).toFixed(1) + '" r="3.4" fill="' + s.color + '" stroke="' + pal.dot + '" stroke-width="1.5"/>';
-      } else {
-        const last = s.pts[s.pts.length - 1];
-        paths += '<circle cx="' + X(last.t).toFixed(1) + '" cy="' + Y(last.y).toFixed(1) + '" r="3.2" fill="' + s.color + '" stroke="' + pal.dot + '" stroke-width="1.5"/>';
+      let dLine = '';
+      segs.forEach(function (seg) {
+        if (seg.length < 2) return;
+        dLine += (dLine ? ' ' : '') + 'M' + seg.map(xy).join(' L');
+      });
+      if (dLine) {
+        paths += '<path d="' + dLine + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
       }
+      segs.forEach(function (seg) {
+        if (seg.length === 1) {
+          const p = seg[0];
+          paths += '<circle cx="' + X(p.t).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="3.2" fill="' + s.color + '" stroke="' + pal.dot + '" stroke-width="1.5"/>';
+        }
+      });
+      const last = s.pts[s.pts.length - 1];
+      paths += '<circle cx="' + X(last.t).toFixed(1) + '" cy="' + Y(last.y).toFixed(1) + '" r="3.2" fill="' + s.color + '" stroke="' + pal.dot + '" stroke-width="1.5"/>';
     });
 
     const hoverSvg = '<line id="chHover" x1="0" y1="' + PT + '" x2="0" y2="' + (H - PB) + '" stroke="' + pal.axis + '" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>' +
