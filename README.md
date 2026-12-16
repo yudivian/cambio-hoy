@@ -10,7 +10,7 @@ Todo corre en el teléfono (sin backend remoto ni cuentas): SQLite local, sincro
 
 ## Descargar
 
-APK de prueba (firma debug, Android 8+): **[CambioHoy-0.9.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.9/CambioHoy-0.9.apk)** (release [v0.7](https://github.com/yudivian/cambio-hoy/releases/tag/v0.9)) o en [`dist/CambioHoy-0.9.apk`](dist/CambioHoy-0.9.apk).
+APK de prueba (firma debug, Android 8+): **[CambioHoy-0.9.apk](https://github.com/yudivian/cambio-hoy/releases/download/v0.9/CambioHoy-0.9.apk)** (release [v0.9](https://github.com/yudivian/cambio-hoy/releases/tag/v0.9)) o en [`dist/CambioHoy-0.9.apk`](dist/CambioHoy-0.9.apk).
 
 Para instalarlo en el teléfono: permite instalar apps desconocidas para Archivos/Chrome y abre el APK descargado.
 
