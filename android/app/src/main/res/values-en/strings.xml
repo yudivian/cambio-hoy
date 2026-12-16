@@ -4,8 +4,8 @@
   <string name="widget_combined_label">Dollar &amp; euro</string>
   <string name="widget_usd_label">Dollar</string>
   <string name="widget_eur_label">Euro</string>
-  <string name="widget_combined_desc">Dollar and euro rates: El Toque, BCC Seg. III, gap and daily change, with the date and time of the last data.</string>
-  <string name="widget_usd_desc">Dollar rate: El Toque, BCC Seg. III, gap and daily change, with the date and time of the last data.</string>
-  <string name="widget_eur_desc">Euro rate: El Toque, BCC Seg. III, gap and daily change, with the date and time of the last data.</string>
+  <string name="widget_combined_desc">Dollar and euro rates: El Toque, BCC Seg. III and daily change, each value with its source and date (no gap), with the update date and time.</string>
+  <string name="widget_usd_desc">Dollar rate: El Toque, BCC Seg. III and daily change, each value with its source and date (no gap), with the update date and time.</string>
+  <string name="widget_eur_desc">Euro rate: El Toque, BCC Seg. III and daily change, each value with its source and date (no gap), with the update date and time.</string>
   <string name="share_chooser">Share summary</string>
 </resources>

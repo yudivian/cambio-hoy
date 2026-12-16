@@ -17,7 +17,7 @@
       share_aria: 'Compartir resumen del día', share_title: 'Compartir resumen', refresh_aria: 'Actualizar tasas ahora', refresh_title: 'Actualizar',
       tab_hoy: 'Hoy', tab_grafico: 'Gráfico', tab_conversor: 'Conversor', tab_fuentes: 'Fuentes',
       conv_tengo: 'Tengo', conv_quiero: 'Quiero', conv_edit_hint: 'Toca la cifra para cambiarla',
-      conv_footnote: 'Cálculo referencial con la última tasa disponible de cada fuente. Toca una cantidad rápida para cambiarla.',
+      conv_footnote: 'Cálculo referencial con la última tasa disponible de cada fuente (cada una con su fecha). La diferencia entre fuentes solo se muestra si ambas tasas son de la misma fecha. Toca una cantidad rápida para cambiarla.',
       conv_aria_from: 'Moneda que tengo', conv_aria_to: 'Moneda que quiero', conv_aria_amount: 'Cantidad a convertir',
       conv_aria_chips: 'Cantidades rápidas', conv_swap_aria: 'Invertir monedas',
       modal_title: '¿Cuál quieres como referencia principal?',
@@ -49,21 +49,21 @@
       src_bcc_seg_line: 'BCC Seg. III',
       tag_reading: 'Lectura', gap_label: 'Brecha', gap_word: 'brecha', gap_cap: 'Brecha',
       no_data_currency: 'Aún no hay datos para esta moneda.', et_no_data: 'El Toque aún no tiene datos.', bcc_no_data: 'El BCC aún no tiene datos.',
-      sr_et_base: 'El Toque en <b>{v}</b> CUP', sr_bcc_base: 'BCC Seg. III en <b>{v}</b> CUP',
+      sr_et_base: 'El Toque en <b>{v}</b> CUP, dato del {date}', sr_bcc_base: 'BCC Seg. III en <b>{v}</b> CUP, dato del {date}',
       sr_flat_streak: '(sin cambios, {n} días seguidos)', sr_flat: '(sin cambios)', sr_flat_since: '(sin cambios desde el {date})',
       sr_up_et: '(sube {d} CUP, +{p} %)', sr_down_et: '(baja {d} CUP, −{p} %)', sr_up_bcc: '(sube {d} CUP)', sr_down_bcc: '(baja {d} CUP)',
-      gap_sentence: 'Brecha de <b>{gap} CUP</b> ({pct} % sobre el BCC)', gap_inline: ', en línea con el promedio de 30 días',
+      gap_sentence: 'Brecha de <b>{gap} CUP</b> ({pct} % sobre el BCC) al {date}, última fecha con datos de ambas fuentes', gap_inline: ', en línea con el promedio de 30 días',
       gap_above: ', {d} CUP por encima del promedio de 30 días ({avg})', gap_below: ', {d} CUP por debajo del promedio de 30 días ({avg})',
-      no_common: 'Todavía no hay una fecha común reciente para calcular la brecha.',
+      no_common: 'No hay ninguna fecha con datos de ambas fuentes; no se muestra brecha.',
       unchanged: 'sin cambios', no_comp: 'sin comparación', data_of: 'Dato del {date}', no_comp_short: 'Sin comparación', vs_date: 'vs {date}',
       avg30_sub: 'prom. 30d: {v} CUP', common_date: 'Fecha común: {date}', median_ads: 'Mediana de {n} anuncios',
       main_ref: 'Referencia principal: {name}', gap_at: 'Brecha al {date}', no_common_short: 'Sin fecha común', no_data_short: 'Sin dato',
       primary_pill: 'Principal', cta_share: 'Compartir resumen del día',
-      hoy_footnote: 'Datos: elTOQUE (CC BY 4.0) y Banco Central de Cuba. La referencia principal la eliges tú; la otra fuente queda como secundaria y ambas se usan para calcular la brecha. No se imputan días sin publicación.',
+      hoy_footnote: 'Datos: elTOQUE (CC BY 4.0) y Banco Central de Cuba. La referencia principal la eliges tú; la otra fuente queda como secundaria. La brecha se calcula solo en la última fecha con datos de ambas fuentes y se muestra con esa fecha. No se imputan días sin publicación.',
       mode_levels: 'Niveles', mode_gap: 'Brecha', mode_gapPct: 'Brecha %', mode_levels_title: 'Niveles', mode_gap_title: 'Brecha (CUP)',
       mode_gapPct_title: 'Brecha (%)', legend_gap: 'Brecha = El Toque − BCC Seg. III', legend_gap_pct: 'Brecha % = (El Toque − BCC) ÷ BCC',
       var7: 'Var. 7 días · {src}', var30: 'Var. 30 días · {src}', range30: 'Rango 30 días · {src}', chart_no_data: 'Sin datos',
-      chart_last_data: 'CUP · {n} últimos datos', gap_current: 'Brecha actual · {date}', gap_current_nodate: 'Brecha actual',
+      chart_last_data: 'CUP · {n} últimos datos', gap_current: 'Brecha al {date}', gap_current_nodate: 'Brecha',
       gap_tile_sub: 'Media 30d: {avg} CUP · mín {min} · máx {max}', gap_tile_nomed: 'Sin media de 30 días',
       chart_footnote: 'Cada punto es un dato real publicado. Si una fuente no publicó o no se capturó un día, queda un hueco: no se rellena ni se interpola y la línea se corta. Desliza sobre el gráfico para ver valores.',
       chart_nodata_plot: 'Sin datos para graficar.', chart_nodata_period: 'Sin datos en este periodo.', chart_dates: '{n} fechas',
@@ -73,7 +73,8 @@
       conv_nodata_line: 'Sin dato disponible para esta moneda.', conv_same: 'Misma moneda',
       conv_rate_to_cup: '1 {from} = {rate} CUP', conv_rate_from_cup: '1 {to} = {rate} CUP',
       conv_rate_cross: 'Vía CUP: 1 {from} = {r1} CUP · 1 {to} = {r2} CUP', conv_diff: 'Diferencia entre fuentes',
-      conv_data_from: 'dato del {date}',
+      conv_data_from: 'dato del {date}', conv_data_from_multi: 'datos del {d1} y del {d2}',
+      conv_diff_diffdates: 'Diferencia no disponible: fechas distintas (El Toque {et} · BCC {bcc})',
       et_source_name: 'El Toque (TRMI)', bcc_source_name: 'Banco Central de Cuba', status_card_title: 'Estado de la actualización',
       src_last: 'Último dato: <b>{data}</b> · Última descarga: <b>{download}</b>',
       src_attempt: 'Último intento: {date} · Estado: {status}', src_last_success: 'Última sincronización completa: {date}',
@@ -81,16 +82,20 @@
       fold_about_title: 'Qué estás viendo', fold_license_title: 'Fuentes y licencia',
       about_et: '<b>El Toque · TRMI:</b> tasa representativa del mercado informal. Es la mediana de los precios de compraventa anunciados en redes sociales, recogidos y filtrados por elTOQUE.',
       about_bcc: '<b>BCC · Segmento III (<code>tasaEspecial</code>):</b> tasa de Población y FGNE del Banco Central. Es la referencia “oficial” que comparamos con El Toque. El BCC publica tres segmentos:',
-      table_segment: 'Segmento', table_usd_today: 'USD hoy', table_eur_today: 'EUR hoy',
+      table_segment: 'Segmento', table_usd_today: 'USD · BCC', table_eur_today: 'EUR · BCC',
       seg1: 'I · Tasa Estatal', seg2: 'II · Tasa Especial', seg3: 'III · Población y FGNE',
-      about_gap: '<b>Brecha</b> = El Toque − BCC Seg. III. <b>Brecha %</b> = brecha ÷ BCC Seg. III. Solo se calcula en fechas con ambos datos; no se imputan valores faltantes.',
+      about_gap: '<b>Brecha</b> = El Toque − BCC Seg. III. <b>Brecha %</b> = brecha ÷ BCC Seg. III. Solo se calcula en fechas con ambos datos y se muestra con la fecha de la última fecha común; no se imputan valores faltantes. Los widgets no muestran brecha.',
       about_primary: 'Referencia principal actual: <b>{name}</b>. La otra fuente queda como secundaria; la brecha se calcula igual con ambas.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Tasas de cambio en Cuba</button> — valor del día e histórico diario (gráfico público y «Descargar TRMI»). Datos bajo licencia CC BY 4.0.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Banco Central de Cuba · Tasa de cambio</button> — API pública de tasas históricas.',
       lic_hist: 'El histórico de El Toque se construye solo con valores reales publicados por elToque: su página oficial (valor del día) y su serie histórica oficial TRMI, que coincide con la publicada y se usa para rellenar hacia atrás los días que falten. No se interpolan ni sustituyen valores. El BCC se descarga completo de su API pública.',
       lic_footer: 'Información referencial; no constituye asesoría financiera. Cambio Hoy {ver}.',
       err_blocked: 'No disponible (bloqueado)', err_timeout: 'Sin conexión (tiempo agotado)', err_offline: 'Sin conexión', err_unavailable: 'No disponible',
-      share_header: 'Cambio Hoy · {date}', share_line_gap: 'brecha {gap} CUP ({pct} %)', share_line_var: 'var. {v} CUP',
+      share_header: 'Cambio Hoy · {date}',
+      share_line_value: '{src} {v} CUP · {date}',
+      share_line_gap: 'Brecha {gap} CUP ({pct} %) al {date}',
+      share_line_nogap: 'Brecha: — (sin fecha común)',
+      share_line_var: 'Var. {src} {v} CUP vs {date}',
       share_attribution: 'Datos: elTOQUE (CC BY 4.0) y Banco Central de Cuba',
     },
     en: {
@@ -100,7 +105,7 @@
       share_aria: 'Share today’s summary', share_title: 'Share summary', refresh_aria: 'Update rates now', refresh_title: 'Update',
       tab_hoy: 'Today', tab_grafico: 'Chart', tab_conversor: 'Converter', tab_fuentes: 'Sources',
       conv_tengo: 'I have', conv_quiero: 'I want', conv_edit_hint: 'Tap the amount to edit it',
-      conv_footnote: 'Reference calculation using the latest available rate from each source. Tap a quick amount to change it.',
+      conv_footnote: 'Reference calculation using the latest available rate from each source (each with its date). The difference between sources is shown only when both rates share the same date. Tap a quick amount to change it.',
       conv_aria_from: 'Currency I have', conv_aria_to: 'Currency I want', conv_aria_amount: 'Amount to convert',
       conv_aria_chips: 'Quick amounts', conv_swap_aria: 'Swap currencies',
       modal_title: 'Which rate should be your main reference?',
@@ -132,21 +137,21 @@
       src_bcc_seg_line: 'BCC Seg. III',
       tag_reading: 'Reading', gap_label: 'Gap', gap_word: 'gap', gap_cap: 'Gap',
       no_data_currency: 'No data yet for this currency.', et_no_data: 'El Toque has no data yet.', bcc_no_data: 'BCC has no data yet.',
-      sr_et_base: 'El Toque at <b>{v}</b> CUP', sr_bcc_base: 'BCC Seg. III at <b>{v}</b> CUP',
+      sr_et_base: 'El Toque at <b>{v}</b> CUP, data from {date}', sr_bcc_base: 'BCC Seg. III at <b>{v}</b> CUP, data from {date}',
       sr_flat_streak: '(unchanged, {n} days in a row)', sr_flat: '(unchanged)', sr_flat_since: '(unchanged since {date})',
       sr_up_et: '(up {d} CUP, +{p} %)', sr_down_et: '(down {d} CUP, −{p} %)', sr_up_bcc: '(up {d} CUP)', sr_down_bcc: '(down {d} CUP)',
-      gap_sentence: 'Gap of <b>{gap} CUP</b> ({pct}% over BCC)', gap_inline: ', in line with the 30-day average',
+      gap_sentence: 'Gap of <b>{gap} CUP</b> ({pct}% over BCC) as of {date}, the latest date with data from both sources', gap_inline: ', in line with the 30-day average',
       gap_above: ', {d} CUP above the 30-day average ({avg})', gap_below: ', {d} CUP below the 30-day average ({avg})',
-      no_common: 'There is no recent common date yet to calculate the gap.',
+      no_common: 'There is no date with data from both sources; no gap is shown.',
       unchanged: 'unchanged', no_comp: 'no comparison', data_of: 'Data from {date}', no_comp_short: 'No comparison', vs_date: 'vs {date}',
       avg30_sub: '30d avg: {v} CUP', common_date: 'Common date: {date}', median_ads: 'Median of {n} listings',
       main_ref: 'Main reference: {name}', gap_at: 'Gap as of {date}', no_common_short: 'No common date', no_data_short: 'No data',
       primary_pill: 'Main', cta_share: 'Share today’s summary',
-      hoy_footnote: 'Data: elTOQUE (CC BY 4.0) and Banco Central de Cuba. You choose the main reference; the other source is secondary and both are used for the gap. Days without publication are not imputed.',
+      hoy_footnote: 'Data: elTOQUE (CC BY 4.0) and Banco Central de Cuba. You choose the main reference; the other source is secondary. The gap is calculated only on the latest date with data from both sources and shown with that date. Days without publication are not imputed.',
       mode_levels: 'Levels', mode_gap: 'Gap', mode_gapPct: 'Gap %', mode_levels_title: 'Levels', mode_gap_title: 'Gap (CUP)',
       mode_gapPct_title: 'Gap (%)', legend_gap: 'Gap = El Toque − BCC Seg. III', legend_gap_pct: 'Gap % = (El Toque − BCC) ÷ BCC',
       var7: '7-day change · {src}', var30: '30-day change · {src}', range30: '30-day range · {src}', chart_no_data: 'No data',
-      chart_last_data: 'CUP · last {n} data points', gap_current: 'Current gap · {date}', gap_current_nodate: 'Current gap',
+      chart_last_data: 'CUP · last {n} data points', gap_current: 'Gap as of {date}', gap_current_nodate: 'Gap',
       gap_tile_sub: '30d avg: {avg} CUP · min {min} · max {max}', gap_tile_nomed: 'No 30-day average',
       chart_footnote: 'Each point is a real published data point. If a source did not publish or was not captured on a day, it stays a gap: it is neither filled nor interpolated, and the line breaks. Drag over the chart to see values.',
       chart_nodata_plot: 'No data to plot.', chart_nodata_period: 'No data in this period.', chart_dates: '{n} dates',
@@ -156,7 +161,8 @@
       conv_nodata_line: 'No data available for this currency.', conv_same: 'Same currency',
       conv_rate_to_cup: '1 {from} = {rate} CUP', conv_rate_from_cup: '1 {to} = {rate} CUP',
       conv_rate_cross: 'Via CUP: 1 {from} = {r1} CUP · 1 {to} = {r2} CUP', conv_diff: 'Difference between sources',
-      conv_data_from: 'data from {date}',
+      conv_data_from: 'data from {date}', conv_data_from_multi: 'data from {d1} and {d2}',
+      conv_diff_diffdates: 'Difference unavailable: different dates (El Toque {et} · BCC {bcc})',
       et_source_name: 'El Toque (TRMI)', bcc_source_name: 'Central Bank of Cuba', status_card_title: 'Update status',
       src_last: 'Last data: <b>{data}</b> · Last download: <b>{download}</b>',
       src_attempt: 'Last attempt: {date} · Status: {status}', src_last_success: 'Last full sync: {date}',
@@ -164,16 +170,20 @@
       fold_about_title: 'What you are seeing', fold_license_title: 'Sources & license',
       about_et: '<b>El Toque · TRMI:</b> representative informal-market rate. Median of buy/sell prices posted on social media, collected and filtered by elTOQUE.',
       about_bcc: '<b>BCC · Segment III (<code>tasaEspecial</code>):</b> the Central Bank’s Population &amp; FGNE rate. This is the “official” reference we compare with El Toque. BCC publishes three segments:',
-      table_segment: 'Segment', table_usd_today: 'USD today', table_eur_today: 'EUR today',
+      table_segment: 'Segment', table_usd_today: 'USD · BCC', table_eur_today: 'EUR · BCC',
       seg1: 'I · State Rate', seg2: 'II · Special Rate', seg3: 'III · Population &amp; FGNE',
-      about_gap: '<b>Gap</b> = El Toque − BCC Seg. III. <b>Gap %</b> = gap ÷ BCC Seg. III. Only calculated on dates with both data points; missing values are not imputed.',
+      about_gap: '<b>Gap</b> = El Toque − BCC Seg. III. <b>Gap %</b> = gap ÷ BCC Seg. III. It is calculated only on dates with both data points and shown with the date of the latest common date; missing values are not imputed. Widgets do not show the gap.',
       about_primary: 'Current main reference: <b>{name}</b>. The other source is secondary; the gap is still calculated from both.',
       lic_et: '<button class="link-btn" type="button" data-open-url="https://eltoque.com/tasas-de-cambio-cuba">elTOQUE · Cuban exchange rates</button> — daily value and daily history (public chart and “Download TRMI”). Data under CC BY 4.0 license.',
       lic_bcc: '<button class="link-btn" type="button" data-open-url="https://www.bc.gob.cu/tasas-de-cambio">Central Bank of Cuba · Exchange rates</button> — public historical rates API.',
       lic_hist: 'El Toque history is built only from real values published by elTOQUE: its official page (daily value) and its official TRMI historical series, which matches the published page and is used to backfill any missing days. Values are neither interpolated nor replaced. BCC is downloaded in full from its public API.',
       lic_footer: 'Reference information only; not financial advice. Cambio Hoy {ver}.',
       err_blocked: 'Unavailable (blocked)', err_timeout: 'No connection (timed out)', err_offline: 'No connection', err_unavailable: 'Unavailable',
-      share_header: 'Cambio Hoy · {date}', share_line_gap: 'gap {gap} CUP ({pct}%)', share_line_var: 'chg {v} CUP',
+      share_header: 'Cambio Hoy · {date}',
+      share_line_value: '{src} {v} CUP · {date}',
+      share_line_gap: 'Gap {gap} CUP ({pct}%) as of {date}',
+      share_line_nogap: 'Gap: — (no common date)',
+      share_line_var: '{src} chg {v} CUP vs {date}',
       share_attribution: 'Data: elTOQUE (CC BY 4.0) and Banco Central de Cuba',
     },
   };
@@ -665,11 +675,16 @@
     return { cls: 'down', text: '▼ ' + fmt(-diff), sub: '−' + fmt(Math.abs(pct), 2) + ' %' };
   }
 
+  function changeGapDays(latestIso, prevIso) {
+    if (!latestIso || !prevIso) return 0;
+    return Math.round((parseISO(latestIso).getTime() - parseISO(prevIso).getTime()) / DAYS_MS);
+  }
+
   function sourceSentence(a, key) {
     if (key === 'et') {
       if (!a.latestEt) return t('et_no_data');
       const v = fmt(a.latestEt.v);
-      let s = t('sr_et_base', { v: v });
+      let s = t('sr_et_base', { v: v, date: shortDate(a.latestEt.d) });
       if (a.etChange != null) {
         if (Math.abs(a.etChange) < 0.005) {
           s += ' ' + (a.streakEt > 1 ? t('sr_flat_streak', { n: a.streakEt }) : t('sr_flat'));
@@ -678,19 +693,27 @@
         } else {
           s += ' ' + t('sr_down_et', { d: fmt(Math.abs(a.etChange)), p: fmt(Math.abs(a.etChangePct), 1) });
         }
+        const prevD = a.prevEt ? a.prevEt.d : null;
+        if (prevD && changeGapDays(a.latestEt.d, prevD) > 1) s += ' ' + t('vs_date', { date: shortDate(prevD) });
       }
       return s + '.';
     }
     if (!a.latestBcc) return t('bcc_no_data');
-    let s = t('sr_bcc_base', { v: fmt(a.latestBcc.es) });
+    let s = t('sr_bcc_base', { v: fmt(a.latestBcc.es), date: shortDate(a.latestBcc.d) });
+    let hasSinceDate = false;
     if (a.bccChange != null) {
       if (Math.abs(a.bccChange) < 0.005) {
-        s += ' ' + (a.streakBcc > 1 && a.bccLastChangeDate ? t('sr_flat_since', { date: shortDate(a.bccLastChangeDate) }) : t('sr_flat'));
+        if (a.streakBcc > 1 && a.bccLastChangeDate) {
+          s += ' ' + t('sr_flat_since', { date: shortDate(a.bccLastChangeDate) });
+          hasSinceDate = true;
+        } else s += ' ' + t('sr_flat');
       } else if (a.bccChange > 0) {
         s += ' ' + t('sr_up_bcc', { d: fmt(Math.abs(a.bccChange)) });
       } else {
         s += ' ' + t('sr_down_bcc', { d: fmt(Math.abs(a.bccChange)) });
       }
+      const prevD = a.prevBcc ? a.prevBcc.d : null;
+      if (!hasSinceDate && prevD && changeGapDays(a.latestBcc.d, prevD) > 1) s += ' ' + t('vs_date', { date: shortDate(prevD) });
     }
     return s + '.';
   }
@@ -701,7 +724,7 @@
     const p = primaryKey(), s = secondaryKey();
     const parts = [sourceSentence(a, p), sourceSentence(a, s)];
     if (a.lc) {
-      let g = t('gap_sentence', { gap: fmt(a.lc.gap), pct: fmt(a.lc.gapPct, 1) });
+      let g = t('gap_sentence', { gap: fmt(a.lc.gap), pct: fmt(a.lc.gapPct, 1), date: shortDate(a.lc.d) });
       if (a.avgGap30 != null) {
         const d = a.lc.gap - a.avgGap30;
         if (Math.abs(d) < 0.75) g += t('gap_inline');
@@ -733,9 +756,11 @@
     const d = deltaInfo(pChange, pPct);
     const gapVal = a.lc ? fmt(a.lc.gap) + ' <small>CUP</small>' : '—';
     const gapPct = a.lc ? '(' + fmt(a.lc.gapPct, 1) + ' %)' : '';
+    const gapLabel = a.lc ? t('gap_at', { date: shortDate(a.lc.d) }) : t('gap_label');
     let gapSub = '';
     if (a.lc && a.avgGap30 != null) gapSub = t('avg30_sub', { v: fmt(a.avgGap30) });
     else if (a.lc) gapSub = t('common_date', { date: shortDate(a.lc.d) });
+    else gapSub = t('no_common_short');
     const nNote = p === 'et' && a.latestEt && a.latestEt.n != null
       ? t('median_ads', { n: a.latestEt.n })
       : t('main_ref', { name: sourceShort(p) });
@@ -771,7 +796,7 @@
           '<div class="stat-sub ' + sSub.cls + '">' + esc(sSub.text) + '</div>' +
         '</div>' +
         '<div class="stat-box">' +
-          '<div class="stat-label">' + esc(t('gap_label')) + '</div>' +
+          '<div class="stat-label">' + esc(gapLabel) + '</div>' +
           '<div class="stat-value">' + gapVal + ' <small>' + gapPct + '</small></div>' +
           '<div class="stat-sub">' + esc(gapSub) + '</div>' +
         '</div>' +
@@ -1116,14 +1141,41 @@
       return {
         USD: a.USD.latestEt ? a.USD.latestEt.v : null,
         EUR: a.EUR.latestEt ? a.EUR.latestEt.v : null,
-        date: state.data.sync ? state.data.sync.etLastDate : null
+        dates: {
+          USD: a.USD.latestEt ? a.USD.latestEt.d : null,
+          EUR: a.EUR.latestEt ? a.EUR.latestEt.d : null
+        }
       };
     }
     return {
       USD: a.USD.latestBcc ? a.USD.latestBcc.es : null,
       EUR: a.EUR.latestBcc ? a.EUR.latestBcc.es : null,
-      date: state.data.sync ? state.data.sync.bccLastDate : null
+      dates: {
+        USD: a.USD.latestBcc ? a.USD.latestBcc.d : null,
+        EUR: a.EUR.latestBcc ? a.EUR.latestBcc.d : null
+      }
     };
+  }
+
+  function involvedCurrencies(from, to) {
+    const out = [];
+    if (from !== 'CUP' && CURS.indexOf(from) >= 0) out.push(from);
+    if (to !== 'CUP' && to !== from && CURS.indexOf(to) >= 0) out.push(to);
+    return out;
+  }
+
+  function rateLabelFor(rates, involved) {
+    if (!rates || !rates.dates || !involved.length) return '';
+    const ds = involved.map(function (c) { return rates.dates[c]; }).filter(Boolean);
+    if (!ds.length) return '';
+    const uniq = ds.filter(function (d, i) { return ds.indexOf(d) === i; });
+    if (uniq.length === 1) return t('conv_data_from', { date: shortDate(uniq[0]) });
+    return t('conv_data_from_multi', { d1: shortDate(uniq[0]), d2: shortDate(uniq[1]) });
+  }
+
+  function shortDatesList(ds) {
+    const uniq = ds.filter(Boolean).filter(function (d, i, a) { return a.indexOf(d) === i; });
+    return uniq.length ? uniq.map(function (d) { return shortDate(d); }).join(' / ') : '—';
   }
 
   function fmtRate(r) {
@@ -1201,6 +1253,7 @@
     const rEt = convert(amount, from, to, etRates);
     const rBcc = convert(amount, from, to, bccRates);
     const pk = primaryKey();
+    const involved = involvedCurrencies(from, to);
     function line(res, rates, name, color, key) {
       const pill = key === pk ? ' <span class="pill">' + esc(t('primary_pill')) + '</span>' : '';
       if (!res) {
@@ -1208,18 +1261,36 @@
           '<div class="r-main"><div class="r-src">' + esc(name) + pill + '</div><div class="r-val">—</div>' +
           '<div class="r-rate">' + esc(t('conv_nodata_line')) + '</div></div></div>';
       }
+      const dl = rateLabelFor(rates, involved);
       return '<div class="conv-result"><span class="src-dot" style="background:' + color + '"></span>' +
         '<div class="r-main"><div class="r-src">' + esc(name) + pill + '</div>' +
         '<div class="r-val">' + fmtAdaptive(res.value, to) + '<small>' + to + '</small></div>' +
-        '<div class="r-rate">' + esc(res.rate) + (rates && rates.date ? ' · ' + esc(t('conv_data_from', { date: shortDate(rates.date) })) : '') + '</div></div></div>';
+        '<div class="r-rate">' + esc(res.rate) + (dl ? ' · ' + esc(dl) : '') + '</div></div></div>';
     }
+    let diffLabel = t('conv_diff');
     let diff;
-    if (rEt && rBcc) diff = '<b>' + fmtAdaptive(Math.abs(rEt.value - rBcc.value), to) + ' ' + to + '</b>';
-    else diff = '<b>—</b>';
+    if (rEt && rBcc) {
+      if (!involved.length) {
+        diff = '<b>' + fmtAdaptive(Math.abs(rEt.value - rBcc.value), to) + ' ' + to + '</b>';
+      } else {
+        const etDates = involved.map(function (c) { return etRates.dates[c]; });
+        const bccDates = involved.map(function (c) { return bccRates.dates[c]; });
+        const allDates = etDates.concat(bccDates);
+        const sameDate = allDates.length === involved.length * 2 && allDates.every(function (d) { return d && d === allDates[0]; });
+        if (sameDate) {
+          diff = '<b>' + fmtAdaptive(Math.abs(rEt.value - rBcc.value), to) + ' ' + to + '</b>';
+          diffLabel += ' · ' + shortDate(allDates[0]);
+        } else {
+          // No se compara si las tasas de las dos fuentes no son de la misma fecha.
+          diff = '<b>—</b>';
+          diffLabel = t('conv_diff_diffdates', { et: shortDatesList(etDates), bcc: shortDatesList(bccDates) });
+        }
+      }
+    } else diff = '<b>—</b>';
     const etLine = line(rEt, etRates, t('src_et_label'), colors().et, 'et');
     const bccLine = line(rBcc, bccRates, t('src_bcc_line'), colors().bcc, 'bcc');
     box.innerHTML = (pk === 'et' ? etLine + bccLine : bccLine + etLine) +
-      '<div class="conv-diff"><span>' + esc(t('conv_diff')) + '</span>' + diff + '</div>';
+      '<div class="conv-diff"><span>' + esc(diffLabel) + '</span>' + diff + '</div>';
   }
 
   function initConverter() {
@@ -1349,11 +1420,16 @@
       if (!x.latestEt && !x.latestBcc) continue;
       const parts = [];
       const pv = srcVal(x, pk), sv = srcVal(x, sk);
-      if (pv != null) parts.push(sourceShort(pk) + ' ' + fmt(pv));
-      if (sv != null) parts.push(sourceShort(sk) + ' ' + fmt(sv));
-      if (x.lc) parts.push(t('share_line_gap', { gap: fmt(x.lc.gap), pct: fmt(x.lc.gapPct, 1) }));
+      const pDate = srcDate(x, pk), sDate = srcDate(x, sk);
+      if (pv != null) parts.push(t('share_line_value', { src: sourceShort(pk), v: fmt(pv), date: pDate ? shortDate(pDate) : '—' }));
+      if (sv != null) parts.push(t('share_line_value', { src: sourceShort(sk), v: fmt(sv), date: sDate ? shortDate(sDate) : '—' }));
+      if (x.lc) parts.push(t('share_line_gap', { gap: fmt(x.lc.gap), pct: fmt(x.lc.gapPct, 1), date: shortDate(x.lc.d) }));
+      else parts.push(t('share_line_nogap'));
       const pchg = srcChange(x, pk);
-      if (pchg != null) parts.push(t('share_line_var', { v: signed(pchg) }));
+      if (pchg != null) {
+        const prevD = pk === 'et' ? (x.prevEt ? x.prevEt.d : null) : (x.prevBcc ? x.prevBcc.d : null);
+        parts.push(t('share_line_var', { src: sourceShort(pk), v: signed(pchg), date: prevD ? shortDate(prevD) : '—' }));
+      }
       lines.push(cur + ': ' + parts.join(' | '));
     }
     lines.push(t('share_attribution'));
